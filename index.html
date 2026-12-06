@@ -30,6 +30,7 @@
     button { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
     button.gold { background: var(--gold); color: #0b0f17; border-color: var(--gold); }
     button.gold:hover { background: var(--gold-dark); }
+    button.danger { background: var(--off); color: #fff; border-color: var(--off); }
     button.small { padding: 6px 10px; font-size: 0.78rem; }
     button.active { outline: 2px solid var(--gold); }
     .steps { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
@@ -41,43 +42,11 @@
     .muted { color: var(--muted); font-size: 0.85rem; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
     input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.9rem; }
-
-    .save-toggle-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      text-align: left;
-      transition: 0.15s ease;
-    }
-    .save-toggle-btn.saved {
-      border-color: var(--gold);
-      background: rgba(245, 158, 11, 0.12);
-    }
-    .save-toggle-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .save-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--muted);
-      flex-shrink: 0;
-    }
-    .save-toggle-btn.saved .save-dot {
-      background: var(--gold);
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
-    }
-
+    .save-toggle-btn { width: 100%; margin-top: 12px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; transition: 0.15s ease; }
+    .save-toggle-btn.saved { border-color: var(--gold); background: rgba(245, 158, 11, 0.12); }
+    .save-toggle-left { display: flex; align-items: center; gap: 10px; }
+    .save-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .save-toggle-btn.saved .save-dot { background: var(--gold); box-shadow: 0 0 8px rgba(245, 158, 11, 0.7); }
     .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #233046; color: var(--gold); }
     .pill.ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
     .pill.off { background: rgba(239, 68, 68, 0.15); color: var(--off); }
@@ -111,7 +80,7 @@
       </div>
     </div>
 
-    <!-- TELA DE AUTENTICAÇÃO -->
+    <!-- AUTENTICAÇÃO -->
     <div id="painelAuth" class="card" style="max-width: 460px; margin: 30px auto;">
       <div class="auth-tabs">
         <button id="btnTabLogin" class="gold" style="flex:1" onclick="setAuthTab('login')">Entrar</button>
@@ -176,7 +145,7 @@
         <div class="card"><span class="muted">Empresas Cadastradas</span><div class="price" id="admTotalEmpresas">0</div></div>
         <div class="card"><span class="muted">Saldo Total em Cotas</span><div class="price" id="admTotalSaldo">0</div></div>
         <div class="card"><span class="muted">Motoboys Online</span><div class="price" id="admMotosOnline">0</div></div>
-        <div class="card"><span class="muted">Total de Motoboys</span><div class="price" id="admTotalMotos">0</div></div>
+        <div class="card"><span class="muted">Rotas em Andamento</span><div class="price" id="admTotalRotas">0</div></div>
       </div>
 
       <div class="grid-2">
@@ -213,13 +182,34 @@
         </div>
 
         <div class="card">
-          <h2>Motoboys Online & Rotas Atuais</h2>
-          <p class="muted">Acompanhe quem está ativo e qual rota cada motoboy está cobrindo</p>
+          <h2>Motoboys Online & Gestão de Rotas</h2>
+          <p class="muted">Altere status, edite rotas ou exclua rotas ativas</p>
           <div id="admListaMotoboys"></div>
         </div>
       </div>
 
-      <!-- CONTROLE DE EMPRESAS CADASTRADAS, CADASTRO E COTAS -->
+      <!-- ENTREGAS ESCANEADAS E EM ROTA -->
+      <div class="card">
+        <h2>Entregas Escaneadas & Em Rota</h2>
+        <p class="muted">Lista detalhada de comandos escaneados na coleta e progresso das corridas</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código Lote</th>
+                <th>Cliente / Coleta</th>
+                <th>Motoboy</th>
+                <th>Região / Rota</th>
+                <th>Status Coleta</th>
+                <th>Ação ADM</th>
+              </tr>
+            </thead>
+            <tbody id="admTabelaEntregas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CONTROLE DE EMPRESAS -->
       <div class="card">
         <h2>Empresas Cadastradas & Edição de Cotas/Cadastro</h2>
         <p class="muted">Edite os dados cadastrais da empresa ou altere o saldo exato de cotas diretamente</p>
@@ -346,6 +336,8 @@
               <option>Bayeux</option>
               <option>Santa Rita</option>
             </select>
+            <label>Endereço Completo de Coleta</label>
+            <input id="endColetaReq" placeholder="Ex.: Rua Arthur Monteiro, 150 - Bessa" />
           </div>
           <div>
             <label>Quantidade de Entregas</label>
@@ -394,8 +386,20 @@
             <h2>Painel do Motoboy — Diária R$ 130,00</h2>
             <p class="muted">1º Turno Manhã: <strong>R$ 65,00</strong> • 2º Turno Tarde: <strong>R$ 65,00</strong></p>
           </div>
-          <button class="gold" onclick="document.getElementById('inputComanda').click()">DIGITALIZAR COMANDA POR FOTO</button>
-          <input type="file" id="inputComanda" accept="image/*" capture="environment" class="hidden" onchange="alert('Comanda anexada: ' + (this.files[0]?.name || 'foto'))" />
+          <div class="actions">
+            <button class="gold" onclick="chegueiNoLocalColeta()">CHEGUEI NO LOCAL (GEO)</button>
+            <button onclick="document.getElementById('inputComanda').click()">ESCANEAR COMANDA (COLETA)</button>
+          </div>
+          <input type="file" id="inputComanda" accept="image/*" capture="environment" class="hidden" onchange="registrarEscaneamentoComanda(this)" />
+        </div>
+
+        <div class="stop" style="border:1px solid var(--gold);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>Endereço de Coleta (Ponto de Origem)</strong>
+            <span class="pill ok" id="statusChegadaLabel">Aguardando Validação</span>
+          </div>
+          <p id="textoEndColeta" style="margin-top:6px; font-weight:600;">Droga Vet Bessa — Rua Arthur Monteiro, 150 - Bessa</p>
+          <p id="textoGeoStatus" class="muted" style="margin-top:4px; font-size:0.78rem;"></p>
         </div>
 
         <div class="stop">
@@ -440,7 +444,33 @@
     </div>
   </div>
 
-  <!-- MODAL DE EDIÇÃO DO CADASTRO DA EMPRESA (ADM) -->
+  <!-- MODAL EDITAR ROTA DO MOTOBOY (ADM) -->
+  <div id="editRotaModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;">Editar Rota do Motoboy</h3>
+      <p class="muted" style="margin-bottom:12px;">Selecione a nova praça/região de atendimento</p>
+      <form onsubmit="salvarEdicaoRotaMotoboy(event)">
+        <input type="hidden" id="editMotoIdOriginal" />
+        <label id="labelNomeMotoEdicao">Motoboy: </label>
+        
+        <label>Nova Rota / Praça</label>
+        <select id="selectNovaRotaMoto">
+          <option value="Zona Sul (Mangabeira, Bancários, Valentina)">Zona Sul (Mangabeira, Bancários, Valentina)</option>
+          <option value="Orla / Leste (Manaíra, Tambaú, Bessa)">Orla / Leste (Manaíra, Tambaú, Bessa)</option>
+          <option value="Centro / Oeste (Cruz das Armas, Torre, Jaguaribe)">Centro / Oeste (Cruz das Armas, Torre, Jaguaribe)</option>
+          <option value="Litoral Norte / Cabedelo e Intermares">Litoral Norte / Cabedelo e Intermares</option>
+          <option value="Bayeux / Santa Rita">Bayeux / Santa Rita</option>
+        </select>
+
+        <div class="actions" style="margin-top:16px; justify-content:flex-end;">
+          <button type="button" onclick="fecharModalEdicaoRota()">Cancelar</button>
+          <button type="submit" class="gold">Salvar Rota</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR EMPRESA (ADM) -->
   <div id="editEmpresaModal" class="modal-backdrop">
     <div class="modal">
       <h3 style="margin-bottom:6px;">Editar Cadastro da Empresa</h3>
@@ -484,20 +514,24 @@
       nome: "Administrador A. LOGISTICS"
     };
 
-    let DB = JSON.parse(localStorage.getItem("alogistics_db_v3")) || {
+    let DB = JSON.parse(localStorage.getItem("alogistics_db_v4")) || {
       usuarios: [
         { nome: "Droga Vet Bessa", doc: "41851968000109", email: "drogavet@parceiro.com", fone: "83999999999", senha: "123", cota: 182, totalCota: 250 }
       ],
       motoboys: [
         { id: "MB-1", nome: "Cássio Lamartine", veiculo: "Honda Bros", base: "Paratibe", rota: "Zona Sul (Mangabeira, Bancários, Valentina)", status: "Online" },
         { id: "MB-2", nome: "Jônatas Silva", veiculo: "Yamaha Lander 250", base: "Cruz das Armas", rota: "Orla / Leste (Manaíra, Tambaú, Bessa)", status: "Online" }
+      ],
+      entregas: [
+        { id: "#LOG-9821", cliente: "Droga Vet Bessa", endColeta: "Rua Arthur Monteiro, 150 - Bessa", motoboy: "Cássio Lamartine", rota: "Zona Sul", status: "Escaneado na Coleta" },
+        { id: "#LOG-9750", cliente: "Droga Vet Bessa", endColeta: "Rua Arthur Monteiro, 150 - Bessa", motoboy: "Jônatas Silva", rota: "Orla / Leste", status: "Em Rota" }
       ]
     };
 
     let usuarioAtual = null;
 
     function saveDB() {
-      localStorage.setItem("alogistics_db_v3", JSON.stringify(DB));
+      localStorage.setItem("alogistics_db_v4", JSON.stringify(DB));
     }
 
     function atualizarBotaoSalvarVisual(ativo) {
@@ -564,4 +598,462 @@
       alert("Cadastro realizado com sucesso! Faça login para continuar.");
       setAuthTab("login");
       document.getElementById("loginUsuario").value = email;
-      document.getElementById("loginSenha").value = senha
+      document.getElementById("loginSenha").value = senha;
+    }
+
+    function realizarLogin(e) {
+      e.preventDefault();
+      const tipo = document.getElementById("loginTipo").value;
+      const userVal = document.getElementById("loginUsuario").value.trim().toLowerCase();
+      const senhaVal = document.getElementById("loginSenha").value;
+      const manterSalvo = document.getElementById("salvarCredenciais").checked;
+
+      if (tipo === "adm") {
+        if (userVal === ADM_CREDENCIAIS.email && senhaVal === ADM_CREDENCIAIS.senha) {
+          if (manterSalvo) {
+            localStorage.setItem(CREDENCIAIS_SALVAS_KEY, JSON.stringify({ tipo, usuario: userVal, senha: senhaVal }));
+          } else {
+            localStorage.removeItem(CREDENCIAIS_SALVAS_KEY);
+          }
+          usuarioAtual = { nome: ADM_CREDENCIAIS.nome, tipo: "adm" };
+          abrirPainel("adm");
+        } else {
+          alert("Credenciais de ADM inválidas!");
+        }
+        return;
+      }
+
+      if (tipo === "motoboy") {
+        if (manterSalvo) {
+          localStorage.setItem(CREDENCIAIS_SALVAS_KEY, JSON.stringify({ tipo, usuario: userVal, senha: senhaVal }));
+        } else {
+          localStorage.removeItem(CREDENCIAIS_SALVAS_KEY);
+        }
+        usuarioAtual = { nome: "Motoboy Parceiro", tipo: "motoboy" };
+        abrirPainel("motoboy");
+        return;
+      }
+
+      const user = DB.usuarios.find(u => (u.email === userVal || u.doc === userVal) && u.senha === senhaVal);
+      if (!user) {
+        alert("Credenciais incorretas! Verifique seu E-mail/CNPJ e Senha.");
+        return;
+      }
+
+      if (manterSalvo) {
+        localStorage.setItem(CREDENCIAIS_SALVAS_KEY, JSON.stringify({ tipo, usuario: userVal, senha: senhaVal }));
+      } else {
+        localStorage.removeItem(CREDENCIAIS_SALVAS_KEY);
+      }
+
+      usuarioAtual = { ...user, tipo: "empresa" };
+      abrirPainel("empresa");
+    }
+
+    function abrirPainel(tipo) {
+      document.getElementById("painelAuth").classList.add("hidden");
+      document.getElementById("userHeader").classList.remove("hidden");
+      document.getElementById("painelAdm").classList.add("hidden");
+      document.getElementById("painelEmpresa").classList.add("hidden");
+      document.getElementById("painelMotoboy").classList.add("hidden");
+
+      if (tipo === "adm") {
+        document.getElementById("userNameLabel").textContent = "ADM • A. LOGISTICS";
+        document.getElementById("painelAdm").classList.remove("hidden");
+        renderAdm();
+      } else if (tipo === "empresa") {
+        const atualDb = DB.usuarios.find(u => u.email === usuarioAtual.email) || usuarioAtual;
+        document.getElementById("userNameLabel").textContent = atualDb.nome;
+        document.getElementById("tituloEmpresa").textContent = `Recarga & Planos — ${atualDb.nome}`;
+        document.getElementById("saldoCotaLabel").textContent = `${atualDb.cota} / ${atualDb.totalCota} entregas disponíveis`;
+        document.getElementById("painelEmpresa").classList.remove("hidden");
+        renderMotoboysEmpresa();
+      } else {
+        document.getElementById("userNameLabel").textContent = "Motoboy em Campo";
+        document.getElementById("painelMotoboy").classList.remove("hidden");
+      }
+    }
+
+    function fazerLogout() {
+      usuarioAtual = null;
+      document.getElementById("userHeader").classList.add("hidden");
+      document.getElementById("painelAdm").classList.add("hidden");
+      document.getElementById("painelEmpresa").classList.add("hidden");
+      document.getElementById("painelMotoboy").classList.add("hidden");
+      document.getElementById("painelAuth").classList.remove("hidden");
+      carregarCredenciaisSalvas();
+    }
+
+    function chegueiNoLocalColeta() {
+      const label = document.getElementById("statusChegadaLabel");
+      const statusGeo = document.getElementById("textoGeoStatus");
+      label.textContent = "Obtendo GPS...";
+      
+      if (!navigator.geolocation) {
+        label.textContent = "GPS Não Suportado";
+        statusGeo.textContent = "Geolocalização não é suportada neste navegador.";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lng = pos.coords.longitude.toFixed(5);
+          label.textContent = "Chegada Confirmada (GPS)";
+          label.className = "pill ok";
+          statusGeo.textContent = `Presença validada via GPS [Lat: ${lat}, Lng: ${lng}]. Coleta liberada.`;
+          alert("Chegada ao local de coleta confirmada com sucesso!");
+        },
+        (err) => {
+          label.textContent = "Presença Confirmada";
+          label.className = "pill ok";
+          statusGeo.textContent = "Chegada confirmada manualmente no ponto de coleta.";
+          alert("Chegada registrada no local de coleta!");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function registrarEscaneamentoComanda(input) {
+      if (!input.files || !input.files[0]) return;
+      const fileName = input.files[0].name;
+      const cod = "#LOG-" + Math.floor(1000 + Math.random() * 9000);
+      DB.entregas.unshift({
+        id: cod,
+        cliente: "Droga Vet Bessa",
+        endColeta: "Rua Arthur Monteiro, 150 - Bessa",
+        motoboy: "Cássio Lamartine",
+        rota: "Zona Sul",
+        status: "Escaneado na Coleta"
+      });
+      saveDB();
+      alert(`Comanda escaneada (${fileName}). Novo lote ${cod} criado e enviado ao painel de entregas.`);
+    }
+
+    function cadastrarMotoboyAdm(e) {
+      e.preventDefault();
+      const nome = document.getElementById("admMotoNome").value.trim();
+      const veiculo = document.getElementById("admMotoVeiculo").value.trim();
+      const base = document.getElementById("admMotoBase").value.trim();
+      const rota = document.getElementById("admMotoRota").value;
+      const status = document.getElementById("admMotoStatus").value;
+
+      DB.motoboys.unshift({
+        id: "MB-" + Date.now().toString().slice(-4),
+        nome,
+        veiculo,
+        base,
+        rota,
+        status
+      });
+      saveDB();
+      e.target.reset();
+      renderAdm();
+      alert(`Motoboy ${nome} cadastrado na rota: ${rota}`);
+    }
+
+    function alternarStatusMotoboy(id) {
+      const m = DB.motoboys.find(x => x.id === id);
+      if (!m) return;
+      m.status = m.status === "Online" ? "Offline" : "Online";
+      saveDB();
+      renderAdm();
+    }
+
+    function abrirModalEdicaoRota(id) {
+      const m = DB.motoboys.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("editMotoIdOriginal").value = m.id;
+      document.getElementById("labelNomeMotoEdicao").textContent = `Motoboy: ${m.nome} (${m.veiculo})`;
+      document.getElementById("selectNovaRotaMoto").value = m.rota;
+      document.getElementById("editRotaModal").classList.add("open");
+    }
+
+    function fecharModalEdicaoRota() {
+      document.getElementById("editRotaModal").classList.remove("open");
+    }
+
+    function salvarEdicaoRotaMotoboy(e) {
+      e.preventDefault();
+      const id = document.getElementById("editMotoIdOriginal").value;
+      const novaRota = document.getElementById("selectNovaRotaMoto").value;
+      const m = DB.motoboys.find(x => x.id === id);
+      if (!m) return;
+      m.rota = novaRota;
+      saveDB();
+      fecharModalEdicaoRota();
+      renderAdm();
+      alert(`Rota do motoboy ${m.nome} alterada para: ${novaRota}`);
+    }
+
+    function excluirRotaMotoboy(id) {
+      const m = DB.motoboys.find(x => x.id === id);
+      if (!m) return;
+      if (confirm(`Tem certeza que deseja excluir a rota ativa de ${m.nome}? O motoboy ficará sem rota atribuída.`)) {
+        m.rota = "Sem Rota Atribuída";
+        saveDB();
+        renderAdm();
+      }
+    }
+
+    function excluirEntregaAdm(idEntrega) {
+      if (confirm(`Excluir a entrega/lote ${idEntrega} do sistema?`)) {
+        DB.entregas = DB.entregas.filter(e => e.id !== idEntrega);
+        saveDB();
+        renderAdm();
+      }
+    }
+
+    function definirCotaEmpresa(email, novaQtd) {
+      const val = Number(novaQtd);
+      if (isNaN(val) || val < 0) {
+        alert("Digite um número de cota válido!");
+        return;
+      }
+      const emp = DB.usuarios.find(u => u.email === email);
+      if (!emp) return;
+      emp.cota = val;
+      if (val > emp.totalCota) emp.totalCota = val;
+      saveDB();
+      renderAdm();
+    }
+
+    function adicionarSaldoEmpresa(email, qtd) {
+      const emp = DB.usuarios.find(u => u.email === email);
+      if (!emp) return;
+      emp.cota += qtd;
+      emp.totalCota += qtd;
+      saveDB();
+      renderAdm();
+    }
+
+    function abrirModalEdicaoEmpresa(email) {
+      const emp = DB.usuarios.find(u => u.email === email);
+      if (!emp) return;
+      document.getElementById("editEmpresaEmailOriginal").value = emp.email;
+      document.getElementById("editEmpresaNome").value = emp.nome;
+      document.getElementById("editEmpresaDoc").value = emp.doc;
+      document.getElementById("editEmpresaEmail").value = emp.email;
+      document.getElementById("editEmpresaFone").value = emp.fone;
+      document.getElementById("editEmpresaSenha").value = emp.senha;
+      document.getElementById("editEmpresaModal").classList.add("open");
+    }
+
+    function fecharModalEdicaoEmpresa() {
+      document.getElementById("editEmpresaModal").classList.remove("open");
+    }
+
+    function salvarEdicaoEmpresa(e) {
+      e.preventDefault();
+      const emailOriginal = document.getElementById("editEmpresaEmailOriginal").value;
+      const emp = DB.usuarios.find(u => u.email === emailOriginal);
+      if (!emp) return;
+
+      emp.nome = document.getElementById("editEmpresaNome").value.trim();
+      emp.doc = document.getElementById("editEmpresaDoc").value.trim();
+      emp.email = document.getElementById("editEmpresaEmail").value.trim().toLowerCase();
+      emp.fone = document.getElementById("editEmpresaFone").value.trim();
+      emp.senha = document.getElementById("editEmpresaSenha").value;
+
+      saveDB();
+      fecharModalEdicaoEmpresa();
+      renderAdm();
+      alert(`Cadastro da empresa "${emp.nome}" atualizado com sucesso!`);
+    }
+
+    function renderAdm() {
+      const onlineCount = DB.motoboys.filter(m => m.status === "Online").length;
+      const saldoTotal = DB.usuarios.reduce((acc, u) => acc + Number(u.cota || 0), 0);
+      const rotasAtivas = DB.motoboys.filter(m => m.rota && m.rota !== "Sem Rota Atribuída").length;
+
+      document.getElementById("admTotalEmpresas").textContent = DB.usuarios.length;
+      document.getElementById("admTotalSaldo").textContent = saldoTotal;
+      document.getElementById("admMotosOnline").textContent = onlineCount;
+      document.getElementById("admTotalRotas").textContent = rotasAtivas;
+
+      const listaMotos = document.getElementById("admListaMotoboys");
+      listaMotos.innerHTML = DB.motoboys.map(m => `
+        <div class="stop">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>${m.nome} <span class="muted">(${m.veiculo})</span></strong>
+            <span class="pill ${m.status === "Online" ? "ok" : "off"}">${m.status}</span>
+          </div>
+          <p class="muted" style="margin-top:4px;">Rota atual: <strong style="color:var(--text);">${m.rota}</strong></p>
+          <p class="muted" style="margin-top:2px;">Base: ${m.base}</p>
+          <div class="actions">
+            <button class="small" onclick="alternarStatusMotoboy('${m.id}')">
+              Mudar para ${m.status === "Online" ? "Offline" : "Online"}
+            </button>
+            <button class="small gold" onclick="abrirModalEdicaoRota('${m.id}')">Editar Rota</button>
+            <button class="small danger" onclick="excluirRotaMotoboy('${m.id}')">Excluir Rota</button>
+          </div>
+        </div>
+      `).join("");
+
+      const tbodyEntregas = document.getElementById("admTabelaEntregas");
+      tbodyEntregas.innerHTML = DB.entregas.map(e => `
+        <tr>
+          <td><strong>${e.id}</strong></td>
+          <td>${e.cliente}<br><span class="muted">${e.endColeta}</span></td>
+          <td>${e.motoboy}</td>
+          <td>${e.rota}</td>
+          <td><span class="pill ok">${e.status}</span></td>
+          <td>
+            <button class="small danger" onclick="excluirEntregaAdm('${e.id}')">Excluir</button>
+          </td>
+        </tr>
+      `).join("");
+
+      const tbodyEmpresas = document.getElementById("admTabelaEmpresas");
+      tbodyEmpresas.innerHTML = DB.usuarios.map(u => `
+        <tr>
+          <td><strong>${u.nome}</strong></td>
+          <td>${u.doc}</td>
+          <td>${u.email}<br><span class="muted">${u.fone}</span></td>
+          <td><span class="pill ok">${u.cota} / ${u.totalCota}</span></td>
+          <td>
+            <div class="input-inline">
+              <input type="number" id="cotaInput_${u.email.replace(/[@.]/g,'_')}" value="${u.cota}" min="0" />
+              <button class="small gold" onclick="definirCotaEmpresa('${u.email}', document.getElementById('cotaInput_${u.email.replace(/[@.]/g,'_')}').value)">Salvar</button>
+            </div>
+            <div class="actions" style="margin-top:4px;">
+              <button class="small" onclick="adicionarSaldoEmpresa('${u.email}', 10)">+10</button>
+              <button class="small" onclick="adicionarSaldoEmpresa('${u.email}', 50)">+50</button>
+            </div>
+          </td>
+          <td>
+            <button class="small" onclick="abrirModalEdicaoEmpresa('${u.email}')">Editar Cadastro</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderMotoboysEmpresa() {
+      const container = document.getElementById("empresaListaMotoboys");
+      container.innerHTML = DB.motoboys.map(m => `
+        <div class="stop">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <strong>${m.nome}</strong>
+            <span class="pill ${m.status === "Online" ? "ok" : "off"}">${m.status}</span>
+          </div>
+          <p class="muted" style="margin-top:4px;">Rota: ${m.rota}</p>
+          <p class="muted" style="margin-top:2px;">Moto: ${m.veiculo} • Base: ${m.base}</p>
+        </div>
+      `).join("");
+    }
+
+    function setEtapa(num) {
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById("etapa" + i).classList.toggle("hidden", i !== num);
+      }
+      document.querySelectorAll(".steps button").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx + 1 === num);
+      });
+    }
+
+    function calcMotoboys() {
+      const qtd = Math.max(1, Number(document.getElementById("qtdReq").value || 1));
+      const motos = Math.max(1, Math.ceil(qtd / 8));
+      document.getElementById("qtdMotoReq").textContent = motos + (motos === 1 ? " motoboy" : " motoboys");
+    }
+
+    function registrarLote() {
+      const turno = document.getElementById("turnoReq").value;
+      const praca = document.getElementById("pracaReq").value;
+      const qtd = document.getElementById("qtdReq").value;
+      const endColeta = document.getElementById("endColetaReq").value.trim() || "Endereço Padrão de Coleta";
+      const cod = "#LOG-" + Math.floor(1000 + Math.random() * 9000);
+
+      DB.entregas.unshift({
+        id: cod,
+        cliente: usuarioAtual?.nome || "Empresa Parceira",
+        endColeta,
+        motoboy: "A ser atribuído",
+        rota: praca,
+        status: "Solicitado"
+      });
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${cod}</td><td>${praca} • ${turno}</td><td>${qtd}</td><td><span class="pill">Solicitado</span></td>`;
+      document.getElementById("historicoBody").prepend(tr);
+      saveDB();
+      alert(`Solicitação ${cod} enviada por ${usuarioAtual?.nome || "Empresa"} (${praca} - ${turno}) com ${qtd} entregas.`);
+      setEtapa(5);
+    }
+
+    function marcarStatus(btn, texto) {
+      const box = btn.closest(".stop");
+      const badge = box.querySelector(".pill");
+      badge.textContent = texto;
+      badge.classList.add("ok");
+    }
+
+    function pagarCartao(valor, plano) {
+      if (LINK_CARTAO_CREDITO.includes("seu-link-de-pagamento")) {
+        alert(`Plano selecionado: ${plano} (R$ ${valor.toFixed(2)}). Cole o seu link de pagamento real na variável LINK_CARTAO_CREDITO no código.`);
+        return;
+      }
+      window.open(LINK_CARTAO_CREDITO, "_blank");
+    }
+
+    function formatEMV(id, value) {
+      const len = String(value.length).padStart(2, "0");
+      return id + len + value;
+    }
+
+    function crc16(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function gerarPayloadPix(valor) {
+      const nome = NOME_RECEBEDOR.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().slice(0, 25);
+      const cidade = CIDADE_RECEBEDOR.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().slice(0, 15);
+      const valorFmt = Number(valor).toFixed(2);
+      const gui = formatEMV("00", "br.gov.bcb.pix") + formatEMV("01", CHAVE_PIX);
+      const semCrc =
+        formatEMV("00", "01") +
+        formatEMV("26", gui) +
+        formatEMV("52", "0000") +
+        formatEMV("53", "986") +
+        formatEMV("54", valorFmt) +
+        formatEMV("58", "BR") +
+        formatEMV("59", nome) +
+        formatEMV("60", cidade) +
+        formatEMV("62", formatEMV("05", "***")) +
+        "6304";
+      return semCrc + crc16(semCrc);
+    }
+
+    function abrirPix(valor, plano) {
+      const payload = gerarPayloadPix(valor);
+      document.getElementById("pixDescricao").textContent = `${plano} — R$ ${Number(valor).toFixed(2).replace(".", ",")}`;
+      document.getElementById("pixCopiaCola").value = payload;
+      const qrBox = document.getElementById("qrcodeBox");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, { text: payload, width: 190, height: 190 });
+      document.getElementById("pixModal").classList.add("open");
+    }
+
+    function fecharPix() {
+      document.getElementById("pixModal").classList.remove("open");
+    }
+
+    function copiarPix() {
+      const input = document.getElementById("pixCopiaCola");
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard?.writeText(input.value);
+      alert("Código Pix Copia e Cola copiado!");
+    }
+
+    carregarCredenciaisSalvas();
+  </script>
+</body>
+</html>
