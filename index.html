@@ -16,19 +16,21 @@
       --gold: #f59e0b;
       --gold-dark: #d97706;
       --ok: #22c55e;
+      --off: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; }
-    .wrap { max-width: 1080px; margin: 0 auto; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
     .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--gold); background: #0f1622; }
     .brand-title { font-weight: 800; letter-spacing: 0.5px; font-size: 1.05rem; }
     .brand-sub { font-size: 0.75rem; color: var(--muted); }
-    .user-info { display: flex; align-items: center; gap: 10px; }
+    .user-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     button { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
     button.gold { background: var(--gold); color: #0b0f17; border-color: var(--gold); }
     button.gold:hover { background: var(--gold-dark); }
+    button.small { padding: 6px 10px; font-size: 0.78rem; }
     button.active { outline: 2px solid var(--gold); }
     .steps { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
@@ -41,12 +43,14 @@
     input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.9rem; }
     .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #233046; color: var(--gold); }
     .pill.ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
+    .pill.off { background: rgba(239, 68, 68, 0.15); color: var(--off); }
     .stop { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .hidden { display: none; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
     .modal { background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; max-width: 420px; width: 100%; padding: 20px; text-align: center; }
+    .table-wrap { width: 100%; overflow-x: auto; margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
@@ -63,42 +67,44 @@
         </div>
       </div>
       <div id="userHeader" class="user-info hidden">
-        <span id="userNameLabel" class="pill">Empresa</span>
+        <span id="userNameLabel" class="pill">Perfil</span>
         <button onclick="fazerLogout()">Sair</button>
       </div>
     </div>
 
     <!-- TELA DE AUTENTICAÇÃO (LOGIN / CADASTRO) -->
-    <div id="painelAuth" class="card" style="max-width: 460px; margin: 40px auto;">
+    <div id="painelAuth" class="card" style="max-width: 460px; margin: 30px auto;">
       <div class="auth-tabs">
         <button id="btnTabLogin" class="gold" style="flex:1" onclick="setAuthTab('login')">Entrar</button>
         <button id="btnTabCadastro" style="flex:1" onclick="setAuthTab('cadastro')">Novo Cliente (Cadastrar)</button>
       </div>
 
-      <!-- FORMULÁRIO DE LOGIN -->
       <form id="formLogin" onsubmit="realizarLogin(event)">
         <h2>Acessar Conta</h2>
-        <p class="muted">Entre com as suas credenciais de parceiro ou motoboy</p>
-        
+        <p class="muted">Entre como Empresa Parceira, Motoboy ou Administrador (ADM)</p>
+
         <label>Tipo de Perfil</label>
         <select id="loginTipo">
           <option value="empresa">Empresa Parceira (Cliente)</option>
           <option value="motoboy">Motoboy Parceiro</option>
+          <option value="adm">Administrador (ADM)</option>
         </select>
 
         <label>E-mail ou CNPJ/CPF</label>
-        <input id="loginUsuario" required placeholder="exemplo@empresa.com ou 00.000.000/0001-00" />
+        <input id="loginUsuario" required placeholder="drogavet@parceiro.com ou admin@alogistics.com" />
 
         <label>Senha</label>
         <input id="loginSenha" type="password" required placeholder="••••••••" />
 
         <button type="submit" class="gold" style="width: 100%; margin-top: 16px;">Entrar no Sistema</button>
+        <p class="muted" style="margin-top:10px; font-size:0.75rem;">
+          Teste rápido: Empresa <strong>drogavet@parceiro.com</strong> / ADM <strong>admin@alogistics.com</strong> (senha: <strong>123</strong>)
+        </p>
       </form>
 
-      <!-- FORMULÁRIO DE CADASTRO -->
       <form id="formCadastro" class="hidden" onsubmit="realizarCadastro(event)">
         <h2>Cadastro de Novo Cliente</h2>
-        <p class="muted">Registre o seu estabelecimento para começar a solicitar entregas</p>
+        <p class="muted">Registre o estabelecimento para solicitar entregas</p>
 
         <label>Nome do Estabelecimento / Empresa</label>
         <input id="cadNome" required placeholder="Ex.: Farmácia São Paulo / Loja Exemplo" />
@@ -119,7 +125,79 @@
       </form>
     </div>
 
-    <!-- PAINEL EMPRESA PARCEIRA (APÓS LOGIN) -->
+    <!-- PAINEL ADMINISTRADOR (ADM) -->
+    <div id="painelAdm" class="hidden">
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="card"><span class="muted">Empresas Cadastradas</span><div class="price" id="admTotalEmpresas">0</div></div>
+        <div class="card"><span class="muted">Saldo Total em Cotas</span><div class="price" id="admTotalSaldo">0</div></div>
+        <div class="card"><span class="muted">Motoboys Online</span><div class="price" id="admMotosOnline">0</div></div>
+        <div class="card"><span class="muted">Total de Motoboys</span><div class="price" id="admTotalMotos">0</div></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- CADASTRAR MOTOBOY -->
+        <div class="card">
+          <h2>Cadastrar Motoboy</h2>
+          <p class="muted">Adicione um novo motoboy e defina sua rota inicial</p>
+          <form onsubmit="cadastrarMotoboyAdm(event)">
+            <label>Nome Completo do Motoboy</label>
+            <input id="admMotoNome" required placeholder="Ex.: Rafael Santos" />
+
+            <label>Veículo / Moto</label>
+            <input id="admMotoVeiculo" required placeholder="Ex.: Honda CG 160 / Bros / Lander" />
+
+            <label>Bairro Base / Residência</label>
+            <input id="admMotoBase" required placeholder="Ex.: Paratibe / Cruz das Armas / Bessa" />
+
+            <label>Rota / Praça Inicial</label>
+            <select id="admMotoRota">
+              <option value="Zona Sul (Mangabeira, Bancários, Valentina)">Zona Sul (Mangabeira, Bancários, Valentina)</option>
+              <option value="Orla / Leste (Manaíra, Tambaú, Bessa)">Orla / Leste (Manaíra, Tambaú, Bessa)</option>
+              <option value="Centro / Oeste (Cruz das Armas, Torre, Jaguaribe)">Centro / Oeste (Cruz das Armas, Torre, Jaguaribe)</option>
+              <option value="Litoral Norte / Cabedelo e Intermares">Litoral Norte / Cabedelo e Intermares</option>
+              <option value="Bayeux / Santa Rita">Bayeux / Santa Rita</option>
+            </select>
+
+            <label>Status Inicial</label>
+            <select id="admMotoStatus">
+              <option value="Online">Online</option>
+              <option value="Offline">Offline</option>
+            </select>
+
+            <button type="submit" class="gold" style="width:100%; margin-top:14px;">Salvar Motoboy</button>
+          </form>
+        </div>
+
+        <!-- MOTOBOYS ONLINE E ROTAS -->
+        <div class="card">
+          <h2>Motoboys Online & Rotas Atuais</h2>
+          <p class="muted">Acompanhe quem está ativo e qual rota cada motoboy está cobrindo</p>
+          <div id="admListaMotoboys"></div>
+        </div>
+      </div>
+
+      <!-- CONTROLE DE EMPRESAS CADASTRADAS E SALDOS -->
+      <div class="card">
+        <h2>Empresas Cadastradas & Controle de Saldo</h2>
+        <p class="muted">Veja todas as empresas, o saldo de entregas de cada uma e adicione créditos/cotas</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa</th>
+                <th>CNPJ/CPF</th>
+                <th>E-mail / Fone</th>
+                <th>Saldo Atual</th>
+                <th>Ações de Saldo</th>
+              </tr>
+            </thead>
+            <tbody id="admTabelaEmpresas"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAINEL EMPRESA PARCEIRA -->
     <div id="painelEmpresa" class="hidden">
       <div class="steps">
         <button class="active" onclick="setEtapa(1)">1. Recarga & Planos</button>
@@ -129,12 +207,11 @@
         <button onclick="setEtapa(5)">5. Histórico</button>
       </div>
 
-      <!-- ETAPA 1: RECARGA & PLANOS -->
       <div id="etapa1" class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
           <div>
             <h2 id="tituloEmpresa">Recarga & Planos de Cota</h2>
-            <p class="muted">Saldo de entregas da sua conta parceira</p>
+            <p class="muted">Saldo de entregas da conta parceira</p>
           </div>
           <div class="pill ok" id="saldoCotaLabel">0 / 0 entregas disponíveis</div>
         </div>
@@ -202,7 +279,6 @@
         </div>
       </div>
 
-      <!-- ETAPA 2: SOLICITAR ENTREGAS -->
       <div id="etapa2" class="card hidden">
         <h2>Solicitar Entregas</h2>
         <div class="grid-2">
@@ -236,30 +312,11 @@
         </div>
       </div>
 
-      <!-- ETAPA 3: ROTAS & MOTOBOYS -->
       <div id="etapa3" class="card hidden">
         <h2>Rotas & Motoboys em Campo</h2>
-        <div class="grid-2" style="margin-top:10px;">
-          <div class="stop">
-            <div style="display:flex; justify-content:space-between;">
-              <strong>Cássio Lamartine</strong>
-              <span class="pill ok">Em Rota • Zona Sul</span>
-            </div>
-            <p class="muted" style="margin-top:4px;">Mangabeira, Bancários, Valentina</p>
-            <p class="muted" style="margin-top:6px;">Entregue: <strong>6</strong> • Pendente: <strong>2</strong></p>
-          </div>
-          <div class="stop">
-            <div style="display:flex; justify-content:space-between;">
-              <strong>Jônatas Silva</strong>
-              <span class="pill">Em Rota • Orla / Leste</span>
-            </div>
-            <p class="muted" style="margin-top:4px;">Manaíra, Tambaú, Bessa</p>
-            <p class="muted" style="margin-top:6px;">Entregue: <strong>5</strong> • Pendente: <strong>3</strong></p>
-          </div>
-        </div>
+        <div id="empresaListaMotoboys" class="grid-2" style="margin-top:10px;"></div>
       </div>
 
-      <!-- ETAPA 4: DESEMPENHO -->
       <div id="etapa4" class="card hidden">
         <h2>Desempenho Operacional</h2>
         <div class="grid-4" style="margin-top:12px;">
@@ -270,21 +327,22 @@
         </div>
       </div>
 
-      <!-- ETAPA 5: HISTÓRICO -->
       <div id="etapa5" class="card hidden">
         <h2>Histórico de Lotes</h2>
-        <table style="margin-top:10px;">
-          <thead>
-            <tr><th>Lote</th><th>Praça / Turno</th><th>Qtd</th><th>Status</th></tr>
-          </thead>
-          <tbody id="historicoBody">
-            <tr><td>#LOG-9821</td><td>João Pessoa • Manhã</td><td>18</td><td><span class="pill ok">Concluído</span></td></tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Lote</th><th>Praça / Turno</th><th>Qtd</th><th>Status</th></tr>
+            </thead>
+            <tbody id="historicoBody">
+              <tr><td>#LOG-9821</td><td>João Pessoa • Manhã</td><td>18</td><td><span class="pill ok">Concluído</span></td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <!-- PAINEL MOTOBOY PARCEIRO (APÓS LOGIN) -->
+    <!-- PAINEL MOTOBOY PARCEIRO -->
     <div id="painelMotoboy" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -323,7 +381,7 @@
     </div>
   </div>
 
-  <!-- MODAL PIX (QR CODE + COPIA E COLA) -->
+  <!-- MODAL PIX -->
   <div id="pixModal" class="modal-backdrop">
     <div class="modal">
       <h3>Pagamento via Pix</h3>
@@ -344,57 +402,75 @@
     const CIDADE_RECEBEDOR = "JOAO PESSOA";
     const LINK_CARTAO_CREDITO = "https://mpago.la/seu-link-de-pagamento";
 
-    // Banco de dados em memória/localStorage com conta inicial da Drogavet
-    let DB = JSON.parse(localStorage.getItem('alogistics_db')) || {
+    const ADM_CREDENCIAIS = {
+      email: "admin@alogistics.com",
+      senha: "123",
+      nome: "Administrador A. LOGISTICS"
+    };
+
+    let DB = JSON.parse(localStorage.getItem("alogistics_db_v2")) || {
       usuarios: [
         { nome: "Droga Vet Bessa", doc: "41851968000109", email: "drogavet@parceiro.com", fone: "83999999999", senha: "123", cota: 182, totalCota: 250 }
+      ],
+      motoboys: [
+        { id: "MB-1", nome: "Cássio Lamartine", veiculo: "Honda Bros", base: "Paratibe", rota: "Zona Sul (Mangabeira, Bancários, Valentina)", status: "Online" },
+        { id: "MB-2", nome: "Jônatas Silva", veiculo: "Yamaha Lander 250", base: "Cruz das Armas", rota: "Orla / Leste (Manaíra, Tambaú, Bessa)", status: "Online" }
       ]
     };
+
     let usuarioAtual = null;
 
     function saveDB() {
-      localStorage.setItem('alogistics_db', JSON.stringify(DB));
+      localStorage.setItem("alogistics_db_v2", JSON.stringify(DB));
     }
 
     function setAuthTab(tab) {
-      document.getElementById('formLogin').classList.toggle('hidden', tab !== 'login');
-      document.getElementById('formCadastro').classList.toggle('hidden', tab !== 'cadastro');
-      document.getElementById('btnTabLogin').classList.toggle('gold', tab === 'login');
-      document.getElementById('btnTabCadastro').classList.toggle('gold', tab === 'cadastro');
+      document.getElementById("formLogin").classList.toggle("hidden", tab !== "login");
+      document.getElementById("formCadastro").classList.toggle("hidden", tab !== "cadastro");
+      document.getElementById("btnTabLogin").classList.toggle("gold", tab === "login");
+      document.getElementById("btnTabCadastro").classList.toggle("gold", tab === "cadastro");
     }
 
     function realizarCadastro(e) {
       e.preventDefault();
-      const nome = document.getElementById('cadNome').value.trim();
-      const doc = document.getElementById('cadDocumento').value.trim();
-      const email = document.getElementById('cadEmail').value.trim().toLowerCase();
-      const fone = document.getElementById('cadFone').value.trim();
-      const senha = document.getElementById('cadSenha').value;
+      const nome = document.getElementById("cadNome").value.trim();
+      const doc = document.getElementById("cadDocumento").value.trim();
+      const email = document.getElementById("cadEmail").value.trim().toLowerCase();
+      const fone = document.getElementById("cadFone").value.trim();
+      const senha = document.getElementById("cadSenha").value;
 
       if (DB.usuarios.find(u => u.email === email || u.doc === doc)) {
         alert("Já existe uma conta cadastrada com este E-mail ou CNPJ/CPF!");
         return;
       }
 
-      const novoUsuario = { nome, doc, email, fone, senha, cota: 0, totalCota: 0 };
-      DB.usuarios.push(novoUsuario);
+      DB.usuarios.push({ nome, doc, email, fone, senha, cota: 0, totalCota: 0 });
       saveDB();
       alert("Cadastro realizado com sucesso! Faça login para continuar.");
-      setAuthTab('login');
-      document.getElementById('loginUsuario').value = email;
-      document.getElementById('loginSenha').value = senha;
+      setAuthTab("login");
+      document.getElementById("loginUsuario").value = email;
+      document.getElementById("loginSenha").value = senha;
     }
 
     function realizarLogin(e) {
       e.preventDefault();
-      const tipo = document.getElementById('loginTipo').value;
-      const userVal = document.getElementById('loginUsuario').value.trim().toLowerCase();
-      const senhaVal = document.getElementById('loginSenha').value;
+      const tipo = document.getElementById("loginTipo").value;
+      const userVal = document.getElementById("loginUsuario").value.trim().toLowerCase();
+      const senhaVal = document.getElementById("loginSenha").value;
 
-      if (tipo === 'motoboy') {
-        // Acesso simples para motoboy parceiro
-        usuarioAtual = { nome: "Motoboy Parceiro", tipo: 'motoboy' };
-        abrirPainel('motoboy');
+      if (tipo === "adm") {
+        if (userVal === ADM_CREDENCIAIS.email && senhaVal === ADM_CREDENCIAIS.senha) {
+          usuarioAtual = { nome: ADM_CREDENCIAIS.nome, tipo: "adm" };
+          abrirPainel("adm");
+        } else {
+          alert("Credenciais de ADM inválidas!");
+        }
+        return;
+      }
+
+      if (tipo === "motoboy") {
+        usuarioAtual = { nome: "Motoboy Parceiro", tipo: "motoboy" };
+        abrirPainel("motoboy");
         return;
       }
 
@@ -404,34 +480,137 @@
         return;
       }
 
-      usuarioAtual = user;
-      usuarioAtual.tipo = 'empresa';
-      abrirPainel('empresa');
+      usuarioAtual = { ...user, tipo: "empresa" };
+      abrirPainel("empresa");
     }
 
     function abrirPainel(tipo) {
-      document.getElementById('painelAuth').classList.add('hidden');
-      document.getElementById('userHeader').classList.remove('hidden');
+      document.getElementById("painelAuth").classList.add("hidden");
+      document.getElementById("userHeader").classList.remove("hidden");
+      document.getElementById("painelAdm").classList.add("hidden");
+      document.getElementById("painelEmpresa").classList.add("hidden");
+      document.getElementById("painelMotoboy").classList.add("hidden");
 
-      if (tipo === 'empresa') {
-        document.getElementById('userNameLabel').textContent = usuarioAtual.nome;
-        document.getElementById('tituloEmpresa').textContent = `Recarga & Planos — ${usuarioAtual.nome}`;
-        document.getElementById('saldoCotaLabel').textContent = `${usuarioAtual.cota} / ${usuarioAtual.totalCota} entregas disponíveis`;
-        document.getElementById('painelEmpresa').classList.remove('hidden');
-        document.getElementById('painelMotoboy').classList.add('hidden');
+      if (tipo === "adm") {
+        document.getElementById("userNameLabel").textContent = "ADM • A. LOGISTICS";
+        document.getElementById("painelAdm").classList.remove("hidden");
+        renderAdm();
+      } else if (tipo === "empresa") {
+        const atualDb = DB.usuarios.find(u => u.email === usuarioAtual.email) || usuarioAtual;
+        document.getElementById("userNameLabel").textContent = atualDb.nome;
+        document.getElementById("tituloEmpresa").textContent = `Recarga & Planos — ${atualDb.nome}`;
+        document.getElementById("saldoCotaLabel").textContent = `${atualDb.cota} / ${atualDb.totalCota} entregas disponíveis`;
+        document.getElementById("painelEmpresa").classList.remove("hidden");
+        renderMotoboysEmpresa();
       } else {
-        document.getElementById('userNameLabel').textContent = "Motoboy em Campo";
-        document.getElementById('painelMotoboy').classList.remove('hidden');
-        document.getElementById('painelEmpresa').classList.add('hidden');
+        document.getElementById("userNameLabel").textContent = "Motoboy em Campo";
+        document.getElementById("painelMotoboy").classList.remove("hidden");
       }
     }
 
     function fazerLogout() {
       usuarioAtual = null;
-      document.getElementById('userHeader').classList.add('hidden');
-      document.getElementById('painelEmpresa').classList.add('hidden');
-      document.getElementById('painelMotoboy').classList.add('hidden');
-      document.getElementById('painelAuth').classList.remove('hidden');
+      document.getElementById("userHeader").classList.add("hidden");
+      document.getElementById("painelAdm").classList.add("hidden");
+      document.getElementById("painelEmpresa").classList.add("hidden");
+      document.getElementById("painelMotoboy").classList.add("hidden");
+      document.getElementById("painelAuth").classList.remove("hidden");
+    }
+
+    function cadastrarMotoboyAdm(e) {
+      e.preventDefault();
+      const nome = document.getElementById("admMotoNome").value.trim();
+      const veiculo = document.getElementById("admMotoVeiculo").value.trim();
+      const base = document.getElementById("admMotoBase").value.trim();
+      const rota = document.getElementById("admMotoRota").value;
+      const status = document.getElementById("admMotoStatus").value;
+
+      DB.motoboys.unshift({
+        id: "MB-" + Date.now().toString().slice(-4),
+        nome,
+        veiculo,
+        base,
+        rota,
+        status
+      });
+      saveDB();
+      e.target.reset();
+      renderAdm();
+      alert(`Motoboy ${nome} cadastrado na rota: ${rota}`);
+    }
+
+    function alternarStatusMotoboy(id) {
+      const m = DB.motoboys.find(x => x.id === id);
+      if (!m) return;
+      m.status = m.status === "Online" ? "Offline" : "Online";
+      saveDB();
+      renderAdm();
+    }
+
+    function adicionarSaldoEmpresa(email, qtd) {
+      const emp = DB.usuarios.find(u => u.email === email);
+      if (!emp) return;
+      emp.cota += qtd;
+      emp.totalCota += qtd;
+      saveDB();
+      renderAdm();
+    }
+
+    function renderAdm() {
+      const onlineCount = DB.motoboys.filter(m => m.status === "Online").length;
+      const saldoTotal = DB.usuarios.reduce((acc, u) => acc + Number(u.cota || 0), 0);
+
+      document.getElementById("admTotalEmpresas").textContent = DB.usuarios.length;
+      document.getElementById("admTotalSaldo").textContent = saldoTotal;
+      document.getElementById("admMotosOnline").textContent = onlineCount;
+      document.getElementById("admTotalMotos").textContent = DB.motoboys.length;
+
+      const listaMotos = document.getElementById("admListaMotoboys");
+      listaMotos.innerHTML = DB.motoboys.map(m => `
+        <div class="stop">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>${m.nome} <span class="muted">(${m.veiculo})</span></strong>
+            <span class="pill ${m.status === "Online" ? "ok" : "off"}">${m.status}</span>
+          </div>
+          <p class="muted" style="margin-top:4px;">Rota atual: <strong style="color:var(--text);">${m.rota}</strong></p>
+          <p class="muted" style="margin-top:2px;">Base: ${m.base}</p>
+          <div class="actions">
+            <button class="small" onclick="alternarStatusMotoboy('${m.id}')">
+              Mudar para ${m.status === "Online" ? "Offline" : "Online"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      const tbody = document.getElementById("admTabelaEmpresas");
+      tbody.innerHTML = DB.usuarios.map(u => `
+        <tr>
+          <td><strong>${u.nome}</strong></td>
+          <td>${u.doc}</td>
+          <td>${u.email}<br><span class="muted">${u.fone}</span></td>
+          <td><span class="pill ok">${u.cota} / ${u.totalCota}</span></td>
+          <td>
+            <div class="actions" style="margin-top:0;">
+              <button class="small gold" onclick="adicionarSaldoEmpresa('${u.email}', 10)">+10</button>
+              <button class="small" onclick="adicionarSaldoEmpresa('${u.email}', 50)">+50</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderMotoboysEmpresa() {
+      const container = document.getElementById("empresaListaMotoboys");
+      container.innerHTML = DB.motoboys.map(m => `
+        <div class="stop">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <strong>${m.nome}</strong>
+            <span class="pill ${m.status === "Online" ? "ok" : "off"}">${m.status}</span>
+          </div>
+          <p class="muted" style="margin-top:4px;">Rota: ${m.rota}</p>
+          <p class="muted" style="margin-top:2px;">Moto: ${m.veiculo} • Base: ${m.base}</p>
+        </div>
+      `).join("");
     }
 
     function setEtapa(num) {
@@ -457,7 +636,7 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `<td>${cod}</td><td>${praca} • ${turno}</td><td>${qtd}</td><td><span class="pill">Solicitado</span></td>`;
       document.getElementById("historicoBody").prepend(tr);
-      alert(`Solicitação ${cod} enviada por ${usuarioAtual?.nome || 'Empresa'} para ${praca} (${turno}) com ${qtd} entregas.`);
+      alert(`Solicitação ${cod} enviada por ${usuarioAtual?.nome || "Empresa"} para ${praca} (${turno}) com ${qtd} entregas.`);
       setEtapa(5);
     }
 
