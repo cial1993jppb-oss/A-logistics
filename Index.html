@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Araújo Logistic — Alogistic Beta 1.0</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #334155;
+      --ok: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    h1 { font-size: 1.25rem; }
+    .badge { font-size: 0.75rem; background: var(--accent); padding: 3px 8px; border-radius: 999px; }
+    .tabs { display: flex; gap: 8px; }
+    button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+    button.small { padding: 5px 10px; font-size: 0.85rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .card h2 { font-size: 1rem; margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+    .delivery-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; background: rgba(15, 23, 42, 0.5); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .status { font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; background: var(--border); }
+    .status.coletada { background: var(--accent); }
+    .status.entregue { background: var(--ok); }
+    .hidden { display: none; }
+    video { width: 100%; max-height: 240px; border-radius: 8px; background: #000; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Araújo Logistic <span class="badge">Alogistic Beta 1.0</span></h1>
+        <p class="muted">Gestão de rotas, cotas e entregas — João Pessoa & Região</p>
+      </div>
+      <div class="tabs">
+        <button id="tabParceiro" class="primary" onclick="switchView('parceiro')">Parceiro (Solicitar)</button>
+        <button id="tabEntregador" onclick="switchView('entregador')">Entregador (Rota)</button>
+      </div>
+    </header>
+
+    <section id="viewParceiro">
+      <div class="grid">
+        <div class="card">
+          <h2>Nova Solicitação de Entrega</h2>
+          <form id="orderForm">
+            <label for="parceiroNome">Estabelecimento Parceiro</label>
+            <input id="parceiroNome" required placeholder="Ex.: Droga Vet Bessa" />
+
+            <label for="bairro">Bairro / Destino</label>
+            <select id="bairro" required>
+              <option value="Bessa">Bessa</option>
+              <option value="Manaíra">Manaíra</option>
+              <option value="Tambaú">Tambaú</option>
+              <option value="Cabo Branco">Cabo Branco</option>
+              <option value="Altiplano">Altiplano</option>
+              <option value="Mangabeira">Mangabeira</option>
+              <option value="Paratibe">Paratibe</option>
+              <option value="Cruz das Armas">Cruz das Armas</option>
+              <option value="Cabedelo / Intermares">Cabedelo / Intermares</option>
+            </select>
+
+            <label for="clienteFone">WhatsApp do Cliente (DDD + Número)</label>
+            <input id="clienteFone" required placeholder="83999999999" />
+
+            <label for="pagamento">Forma de Pagamento</label>
+            <select id="pagamento" required>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+            </select>
+
+            <label for="valor">Valor a Cobrar (R$)</label>
+            <input id="valor" type="number" step="0.01" min="0" value="0.00" />
+
+            <button type="submit" class="primary" style="margin-top: 14px; width: 100%;">Registrar Entrega</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Painel de Cota Mensal</h2>
+          <p class="muted">Plano ativo: <strong id="planoLabel">Pacote 150 entregas</strong></p>
+          <p style="margin-top: 8px;">Utilizadas: <strong id="cotaUsada">0</strong> / <span id="cotaTotal">150</span></p>
+          <label for="planoSelect">Ajustar Plano de Cota</label>
+          <select id="planoSelect" onchange="updateQuota()">
+            <option value="10">Pacote 10 entregas</option>
+            <option value="50">Pacote 50 entregas</option>
+            <option value="100">Pacote 100 entregas</option>
+            <option value="150" selected>Pacote 150 entregas</option>
+          </select>
+          <button class="small" style="margin-top: 12px;" onclick="requestPayout()">Solicitar Repasse / Fechamento</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewEntregador" class="hidden">
+      <div class="card">
+        <h2>Scanner de Comanda na Coleta</h2>
+        <p class="muted">Disponível exclusivamente ao coletar o pedido na origem.</p>
+        <div class="row" style="margin-top: 10px;">
+          <button class="small primary" onclick="startCamera()">Abrir Câmera de Coleta</button>
+          <button class="small" onclick="stopCamera()">Fechar Câmera</button>
+        </div>
+        <video id="cameraPreview" autoplay playsinline class="hidden"></video>
+        <label for="comandaCodigo">Código / Identificador da Comanda</label>
+        <input id="comandaCodigo" placeholder="Ex.: CMD-1042" />
+      </div>
+
+      <div class="card">
+        <h2>Fila de Entregas</h2>
+        <div id="deliveryList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'alogistic_beta_1_0_data';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      quotaLimit: 150,
+      deliveries: []
+    };
+    let activeStream = null;
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function switchView(view) {
+      document.getElementById('viewParceiro').classList.toggle('hidden', view !== 'parceiro');
+      document.getElementById('viewEntregador').classList.toggle('hidden', view !== 'entregador');
+      document.getElementById('tabParceiro').classList.toggle('primary', view === 'parceiro');
+      document.getElementById('tabEntregador').classList.toggle('primary', view === 'entregador');
+      if (view !== 'entregador') stopCamera();
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = {
+        id: 'DEL-' + Date.now().toString().slice(-5),
+        parceiro: document.getElementById('parceiroNome').value.trim(),
+        bairro: document.getElementById('bairro').value,
+        fone: document.getElementById('clienteFone').value.trim().replace(/\D/g, ''),
+        pagamento: document.getElementById('pagamento').value,
+        valor: Number(document.getElementById('valor').value || 0).toFixed(2),
+        status: 'Aguardando Coleta',
+        comanda: ''
+      };
+      state.deliveries.unshift(item);
+      e.target.reset();
+      save();
+    });
+
+    function updateQuota() {
+      state.quotaLimit = Number(document.getElementById('planoSelect').value);
+      save();
+    }
+
+    function requestPayout() {
+      const concluidas = state.deliveries.filter(d => d.status === 'Entregue').length;
+      alert(`Solicitação de repasse registrada. Entregas concluídas no ciclo: ${concluidas}.`);
+    }
+
+    async function startCamera() {
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('cameraPreview');
+        video.srcObject = activeStream;
+        video.classList.remove('hidden');
+      } catch (err) {
+        alert('Não foi possível acessar a câmera. Digite o código da comanda manualmente.');
+      }
+    }
+
+    function stopCamera() {
+      if (activeStream) {
+        activeStream.getTracks().forEach(t => t.stop());
+        activeStream = null;
+      }
+      document.getElementById('cameraPreview').classList.add('hidden');
+    }
+
+    function coletarEntrega(id) {
+      const codigo = document.getElementById('comandaCodigo').value.trim() || ('CMD-' + id.slice(-4));
+      const d = state.deliveries.find(x => x.id === id);
+      if (!d) return;
+      d.status = 'Coletada';
+      d.comanda = codigo;
+      document.getElementById('comandaCodigo').value = '';
+      stopCamera();
+      save();
+    }
+
+    function avisarCliente(id) {
+      const d = state.deliveries.find(x => x.id === id);
+      if (!d) return;
+      const msg = encodeURIComponent(
+        `Olá! O entregador da Araújo Logistic chegou ao local da entrega (${d.bairro}). Aguardamos por até 7 minutos antes do retorno.`
+      );
+      window.open(`https://wa.me/55${d.fone}?text=${msg}`, '_blank');
+    }
+
+    function concluirEntrega(id) {
+      const d = state.deliveries.find(x => x.id === id);
+      if (!d) return;
+      d.status = 'Entregue';
+      save();
+    }
+
+    function render() {
+      document.getElementById('quotaTotal').textContent = state.quotaLimit;
+      document.getElementById('planoLabel').textContent = `Pacote ${state.quotaLimit} entregas`;
+      document.getElementById('planoSelect').value = String(state.quotaLimit);
+      document.getElementById('cotaUsada').textContent = state.deliveries.length;
+
+      const list = document.getElementById('deliveryList');
+      if (!state.deliveries.length) {
+        list.innerHTML = '<p class="muted">Nenhuma entrega na fila no momento.</p>';
+        return;
+      }
+
+      list.innerHTML = state.deliveries.map(d => `
+        <div class="delivery-item">
+          <div class="row">
+            <strong>${d.id} — ${d.bairro}</strong>
+            <span class="status ${d.status === 'Coletada' ? 'coletada' : d.status === 'Entregue' ? 'entregue' : ''}">${d.status}</span>
+          </div>
+          <p class="muted">Parceiro: ${d.parceiro} | Pagamento: ${d.pagamento} (R$ ${d.valor})${d.comanda ? ' | Comanda: ' + d.comanda : ''}</p>
+          <div class="row" style="margin-top: 10px;">
+            ${d.status === 'Aguardando Coleta'
+              ? `<button class="small primary" onclick="coletarEntrega('${d.id}')">Confirmar Coleta (Comanda)</button>`
+              : ''}
+            ${d.status === 'Coletada'
+              ? `
+                <button class="small" onclick="avisarCliente('${d.id}')">WhatsApp Chegada (7 min)</button>
+                <button class="small primary" onclick="concluirEntrega('${d.id}')">Concluir Entrega</button>
+              `
+              : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
