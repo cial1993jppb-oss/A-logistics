@@ -41,6 +41,9 @@
     .muted { color: var(--muted); font-size: 0.85rem; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
     input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.9rem; }
+    .remember-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .remember-row input[type="checkbox"] { width: auto; accent-color: var(--gold); cursor: pointer; }
+    .remember-row label { margin: 0; color: var(--text); font-size: 0.85rem; cursor: pointer; }
     .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #233046; color: var(--gold); }
     .pill.ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
     .pill.off { background: rgba(239, 68, 68, 0.15); color: var(--off); }
@@ -98,7 +101,12 @@
         <label>Senha</label>
         <input id="loginSenha" type="password" required placeholder="••••••••" />
 
-        <button type="submit" class="gold" style="width: 100%; margin-top: 16px;">Entrar no Sistema</button>
+        <div class="remember-row">
+          <input type="checkbox" id="salvarCredenciais" checked />
+          <label for="salvarCredenciais">Salvar login e senha neste dispositivo</label>
+        </div>
+
+        <button type="submit" class="gold" style="width: 100%; margin-top: 14px;">Entrar no Sistema</button>
         <p class="muted" style="margin-top:10px; font-size:0.75rem;">
           Teste rápido: Empresa <strong>drogavet@parceiro.com</strong> / ADM <strong>admin@alogistics.com</strong> (senha: <strong>123</strong>)
         </p>
@@ -433,6 +441,7 @@
     const NOME_RECEBEDOR = "CARLOS IAGO ARAUJO DE LIMA";
     const CIDADE_RECEBEDOR = "JOAO PESSOA";
     const LINK_CARTAO_CREDITO = "https://mpago.la/seu-link-de-pagamento";
+    const CREDENCIAIS_SALVAS_KEY = "alogistics_saved_login";
 
     const ADM_CREDENCIAIS = {
       email: "admin@alogistics.com",
@@ -454,6 +463,15 @@
 
     function saveDB() {
       localStorage.setItem("alogistics_db_v3", JSON.stringify(DB));
+    }
+
+    function carregarCredenciaisSalvas() {
+      const salvo = JSON.parse(localStorage.getItem(CREDENCIAIS_SALVAS_KEY));
+      if (!salvo) return;
+      document.getElementById("loginTipo").value = salvo.tipo || "empresa";
+      document.getElementById("loginUsuario").value = salvo.usuario || "";
+      document.getElementById("loginSenha").value = salvo.senha || "";
+      document.getElementById("salvarCredenciais").checked = true;
     }
 
     function setAuthTab(tab) {
@@ -489,9 +507,15 @@
       const tipo = document.getElementById("loginTipo").value;
       const userVal = document.getElementById("loginUsuario").value.trim().toLowerCase();
       const senhaVal = document.getElementById("loginSenha").value;
+      const manterSalvo = document.getElementById("salvarCredenciais").checked;
 
       if (tipo === "adm") {
         if (userVal === ADM_CREDENCIAIS.email && senhaVal === ADM_CREDENCIAIS.senha) {
+          if (manterSalvo) {
+            localStorage.setItem(CREDENCIAIS_SALVAS_KEY, JSON.stringify({ tipo, usuario: userVal, senha: senhaVal }));
+          } else {
+            localStorage.removeItem(CREDENCIAIS_SALVAS_KEY);
+          }
           usuarioAtual = { nome: ADM_CREDENCIAIS.nome, tipo: "adm" };
           abrirPainel("adm");
         } else {
@@ -501,6 +525,11 @@
       }
 
       if (tipo === "motoboy") {
+        if (manterSalvo) {
+          localStorage.setItem(CREDENCIAIS_SALVAS_KEY, JSON.stringify({ tipo, usuario: userVal, senha: senhaVal }));
+        } else {
+          localStorage.removeItem(CREDENCIAIS_SALVAS_KEY);
+        }
         usuarioAtual = { nome: "Motoboy Parceiro", tipo: "motoboy" };
         abrirPainel("motoboy");
         return;
@@ -510,6 +539,12 @@
       if (!user) {
         alert("Credenciais incorretas! Verifique seu E-mail/CNPJ e Senha.");
         return;
+      }
+
+      if (manterSalvo) {
+        localStorage.setItem(CREDENCIAIS_SALVAS_KEY, JSON.stringify({ tipo, usuario: userVal, senha: senhaVal }));
+      } else {
+        localStorage.removeItem(CREDENCIAIS_SALVAS_KEY);
       }
 
       usuarioAtual = { ...user, tipo: "empresa" };
@@ -547,6 +582,7 @@
       document.getElementById("painelEmpresa").classList.add("hidden");
       document.getElementById("painelMotoboy").classList.add("hidden");
       document.getElementById("painelAuth").classList.remove("hidden");
+      carregarCredenciaisSalvas();
     }
 
     function cadastrarMotoboyAdm(e) {
@@ -798,6 +834,8 @@
       navigator.clipboard?.writeText(input.value);
       alert("Código Pix Copia e Cola copiado!");
     }
+
+    carregarCredenciaisSalvas();
   </script>
 </body>
 </html>
