@@ -49,11 +49,13 @@
     .hidden { display: none; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; max-width: 420px; width: 100%; padding: 20px; text-align: center; }
+    .modal { background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; max-width: 480px; width: 100%; padding: 20px; text-align: left; }
     .table-wrap { width: 100%; overflow-x: auto; margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .input-inline { display: flex; gap: 6px; align-items: center; }
+    .input-inline input { width: 70px; padding: 6px; text-align: center; }
   </style>
 </head>
 <body>
@@ -72,7 +74,7 @@
       </div>
     </div>
 
-    <!-- TELA DE AUTENTICAÇÃO (LOGIN / CADASTRO) -->
+    <!-- TELA DE AUTENTICAÇÃO -->
     <div id="painelAuth" class="card" style="max-width: 460px; margin: 30px auto;">
       <div class="auth-tabs">
         <button id="btnTabLogin" class="gold" style="flex:1" onclick="setAuthTab('login')">Entrar</button>
@@ -135,7 +137,6 @@
       </div>
 
       <div class="grid-2">
-        <!-- CADASTRAR MOTOBOY -->
         <div class="card">
           <h2>Cadastrar Motoboy</h2>
           <p class="muted">Adicione um novo motoboy e defina sua rota inicial</p>
@@ -168,7 +169,6 @@
           </form>
         </div>
 
-        <!-- MOTOBOYS ONLINE E ROTAS -->
         <div class="card">
           <h2>Motoboys Online & Rotas Atuais</h2>
           <p class="muted">Acompanhe quem está ativo e qual rota cada motoboy está cobrindo</p>
@@ -176,19 +176,20 @@
         </div>
       </div>
 
-      <!-- CONTROLE DE EMPRESAS CADASTRADAS E SALDOS -->
+      <!-- CONTROLE DE EMPRESAS CADASTRADAS, CADASTRO E COTAS -->
       <div class="card">
-        <h2>Empresas Cadastradas & Controle de Saldo</h2>
-        <p class="muted">Veja todas as empresas, o saldo de entregas de cada uma e adicione créditos/cotas</p>
+        <h2>Empresas Cadastradas & Edição de Cotas/Cadastro</h2>
+        <p class="muted">Edite os dados cadastrais da empresa ou altere o saldo exato de cotas diretamente</p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Empresa</th>
                 <th>CNPJ/CPF</th>
-                <th>E-mail / Fone</th>
-                <th>Saldo Atual</th>
-                <th>Ações de Saldo</th>
+                <th>Contato</th>
+                <th>Saldo de Cotas</th>
+                <th>Editar Cotas</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody id="admTabelaEmpresas"></tbody>
@@ -383,7 +384,7 @@
 
   <!-- MODAL PIX -->
   <div id="pixModal" class="modal-backdrop">
-    <div class="modal">
+    <div class="modal" style="text-align:center;">
       <h3>Pagamento via Pix</h3>
       <p class="muted" id="pixDescricao" style="margin-top:4px;"></p>
       <div id="qrcodeBox" style="display:flex; justify-content:center; margin:14px 0;"></div>
@@ -393,6 +394,37 @@
         <button class="gold" onclick="copiarPix()">Copiar Pix Copia e Cola</button>
         <button onclick="fecharPix()">Fechar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EDIÇÃO DO CADASTRO DA EMPRESA (ADM) -->
+  <div id="editEmpresaModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;">Editar Cadastro da Empresa</h3>
+      <p class="muted" style="margin-bottom:12px;">Altere os dados cadastrais da empresa parceira</p>
+      <form onsubmit="salvarEdicaoEmpresa(event)">
+        <input type="hidden" id="editEmpresaEmailOriginal" />
+        
+        <label>Nome da Empresa / Estabelecimento</label>
+        <input id="editEmpresaNome" required />
+
+        <label>CNPJ / CPF</label>
+        <input id="editEmpresaDoc" required />
+
+        <label>E-mail de Contato</label>
+        <input id="editEmpresaEmail" type="email" required />
+
+        <label>WhatsApp / Telefone</label>
+        <input id="editEmpresaFone" required />
+
+        <label>Senha de Acesso</label>
+        <input id="editEmpresaSenha" required />
+
+        <div class="actions" style="margin-top:16px; justify-content:flex-end;">
+          <button type="button" onclick="fecharModalEdicaoEmpresa()">Cancelar</button>
+          <button type="submit" class="gold">Salvar Alterações</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -408,7 +440,7 @@
       nome: "Administrador A. LOGISTICS"
     };
 
-    let DB = JSON.parse(localStorage.getItem("alogistics_db_v2")) || {
+    let DB = JSON.parse(localStorage.getItem("alogistics_db_v3")) || {
       usuarios: [
         { nome: "Droga Vet Bessa", doc: "41851968000109", email: "drogavet@parceiro.com", fone: "83999999999", senha: "123", cota: 182, totalCota: 250 }
       ],
@@ -421,7 +453,7 @@
     let usuarioAtual = null;
 
     function saveDB() {
-      localStorage.setItem("alogistics_db_v2", JSON.stringify(DB));
+      localStorage.setItem("alogistics_db_v3", JSON.stringify(DB));
     }
 
     function setAuthTab(tab) {
@@ -547,6 +579,20 @@
       renderAdm();
     }
 
+    function definirCotaEmpresa(email, novaQtd) {
+      const val = Number(novaQtd);
+      if (isNaN(val) || val < 0) {
+        alert("Digite um número de cota válido!");
+        return;
+      }
+      const emp = DB.usuarios.find(u => u.email === email);
+      if (!emp) return;
+      emp.cota = val;
+      if (val > emp.totalCota) emp.totalCota = val;
+      saveDB();
+      renderAdm();
+    }
+
     function adicionarSaldoEmpresa(email, qtd) {
       const emp = DB.usuarios.find(u => u.email === email);
       if (!emp) return;
@@ -554,6 +600,40 @@
       emp.totalCota += qtd;
       saveDB();
       renderAdm();
+    }
+
+    function abrirModalEdicaoEmpresa(email) {
+      const emp = DB.usuarios.find(u => u.email === email);
+      if (!emp) return;
+      document.getElementById("editEmpresaEmailOriginal").value = emp.email;
+      document.getElementById("editEmpresaNome").value = emp.nome;
+      document.getElementById("editEmpresaDoc").value = emp.doc;
+      document.getElementById("editEmpresaEmail").value = emp.email;
+      document.getElementById("editEmpresaFone").value = emp.fone;
+      document.getElementById("editEmpresaSenha").value = emp.senha;
+      document.getElementById("editEmpresaModal").classList.add("open");
+    }
+
+    function fecharModalEdicaoEmpresa() {
+      document.getElementById("editEmpresaModal").classList.remove("open");
+    }
+
+    function salvarEdicaoEmpresa(e) {
+      e.preventDefault();
+      const emailOriginal = document.getElementById("editEmpresaEmailOriginal").value;
+      const emp = DB.usuarios.find(u => u.email === emailOriginal);
+      if (!emp) return;
+
+      emp.nome = document.getElementById("editEmpresaNome").value.trim();
+      emp.doc = document.getElementById("editEmpresaDoc").value.trim();
+      emp.email = document.getElementById("editEmpresaEmail").value.trim().toLowerCase();
+      emp.fone = document.getElementById("editEmpresaFone").value.trim();
+      emp.senha = document.getElementById("editEmpresaSenha").value;
+
+      saveDB();
+      fecharModalEdicaoEmpresa();
+      renderAdm();
+      alert(`Cadastro da empresa "${emp.nome}" atualizado com sucesso!`);
     }
 
     function renderAdm() {
@@ -590,10 +670,17 @@
           <td>${u.email}<br><span class="muted">${u.fone}</span></td>
           <td><span class="pill ok">${u.cota} / ${u.totalCota}</span></td>
           <td>
-            <div class="actions" style="margin-top:0;">
-              <button class="small gold" onclick="adicionarSaldoEmpresa('${u.email}', 10)">+10</button>
+            <div class="input-inline">
+              <input type="number" id="cotaInput_${u.email.replace(/[@.]/g,'_')}" value="${u.cota}" min="0" />
+              <button class="small gold" onclick="definirCotaEmpresa('${u.email}', document.getElementById('cotaInput_${u.email.replace(/[@.]/g,'_')}').value)">Salvar</button>
+            </div>
+            <div class="actions" style="margin-top:4px;">
+              <button class="small" onclick="adicionarSaldoEmpresa('${u.email}', 10)">+10</button>
               <button class="small" onclick="adicionarSaldoEmpresa('${u.email}', 50)">+50</button>
             </div>
+          </td>
+          <td>
+            <button class="small" onclick="abrirModalEdicaoEmpresa('${u.email}')">Editar Cadastro</button>
           </td>
         </tr>
       `).join("");
