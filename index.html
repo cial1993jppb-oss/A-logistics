@@ -41,9 +41,43 @@
     .muted { color: var(--muted); font-size: 0.85rem; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
     input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.9rem; }
-    .remember-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-    .remember-row input[type="checkbox"] { width: auto; accent-color: var(--gold); cursor: pointer; }
-    .remember-row label { margin: 0; color: var(--text); font-size: 0.85rem; cursor: pointer; }
+
+    .save-toggle-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: 0.15s ease;
+    }
+    .save-toggle-btn.saved {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .save-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .save-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .save-toggle-btn.saved .save-dot {
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
+    }
+
     .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #233046; color: var(--gold); }
     .pill.ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
     .pill.off { background: rgba(239, 68, 68, 0.15); color: var(--off); }
@@ -96,20 +130,21 @@
         </select>
 
         <label>E-mail ou CNPJ/CPF</label>
-        <input id="loginUsuario" required placeholder="drogavet@parceiro.com ou admin@alogistics.com" />
+        <input id="loginUsuario" required placeholder="E-mail ou CNPJ/CPF" />
 
         <label>Senha</label>
         <input id="loginSenha" type="password" required placeholder="••••••••" />
 
-        <div class="remember-row">
-          <input type="checkbox" id="salvarCredenciais" checked />
-          <label for="salvarCredenciais">Salvar login e senha neste dispositivo</label>
-        </div>
+        <input type="checkbox" id="salvarCredenciais" class="hidden" />
+        <button type="button" id="btnSalvarCredenciais" class="save-toggle-btn" onclick="alternarSalvarCredenciais()">
+          <span class="save-toggle-left">
+            <span class="save-dot"></span>
+            <span>Deixar login e senha salvos</span>
+          </span>
+          <span id="statusSalvarCredenciais" class="pill">DESLIGADO</span>
+        </button>
 
         <button type="submit" class="gold" style="width: 100%; margin-top: 14px;">Entrar no Sistema</button>
-        <p class="muted" style="margin-top:10px; font-size:0.75rem;">
-          Teste rápido: Empresa <strong>drogavet@parceiro.com</strong> / ADM <strong>admin@alogistics.com</strong> (senha: <strong>123</strong>)
-        </p>
       </form>
 
       <form id="formCadastro" class="hidden" onsubmit="realizarCadastro(event)">
@@ -465,13 +500,43 @@
       localStorage.setItem("alogistics_db_v3", JSON.stringify(DB));
     }
 
+    function atualizarBotaoSalvarVisual(ativo) {
+      const btn = document.getElementById("btnSalvarCredenciais");
+      const badge = document.getElementById("statusSalvarCredenciais");
+      const chk = document.getElementById("salvarCredenciais");
+      chk.checked = Boolean(ativo);
+      btn.classList.toggle("saved", Boolean(ativo));
+      badge.textContent = ativo ? "SALVO" : "DESLIGADO";
+      badge.classList.toggle("ok", Boolean(ativo));
+    }
+
+    function alternarSalvarCredenciais() {
+      const chk = document.getElementById("salvarCredenciais");
+      const novoEstado = !chk.checked;
+      atualizarBotaoSalvarVisual(novoEstado);
+
+      if (novoEstado) {
+        const tipo = document.getElementById("loginTipo").value;
+        const usuario = document.getElementById("loginUsuario").value.trim().toLowerCase();
+        const senha = document.getElementById("loginSenha").value;
+        if (usuario || senha) {
+          localStorage.setItem(CREDENCIAIS_SALVAS_KEY, JSON.stringify({ tipo, usuario, senha }));
+        }
+      } else {
+        localStorage.removeItem(CREDENCIAIS_SALVAS_KEY);
+      }
+    }
+
     function carregarCredenciaisSalvas() {
       const salvo = JSON.parse(localStorage.getItem(CREDENCIAIS_SALVAS_KEY));
-      if (!salvo) return;
+      if (!salvo) {
+        atualizarBotaoSalvarVisual(false);
+        return;
+      }
       document.getElementById("loginTipo").value = salvo.tipo || "empresa";
       document.getElementById("loginUsuario").value = salvo.usuario || "";
       document.getElementById("loginSenha").value = salvo.senha || "";
-      document.getElementById("salvarCredenciais").checked = true;
+      atualizarBotaoSalvarVisual(true);
     }
 
     function setAuthTab(tab) {
@@ -499,343 +564,4 @@
       alert("Cadastro realizado com sucesso! Faça login para continuar.");
       setAuthTab("login");
       document.getElementById("loginUsuario").value = email;
-      document.getElementById("loginSenha").value = senha;
-    }
-
-    function realizarLogin(e) {
-      e.preventDefault();
-      const tipo = document.getElementById("loginTipo").value;
-      const userVal = document.getElementById("loginUsuario").value.trim().toLowerCase();
-      const senhaVal = document.getElementById("loginSenha").value;
-      const manterSalvo = document.getElementById("salvarCredenciais").checked;
-
-      if (tipo === "adm") {
-        if (userVal === ADM_CREDENCIAIS.email && senhaVal === ADM_CREDENCIAIS.senha) {
-          if (manterSalvo) {
-            localStorage.setItem(CREDENCIAIS_SALVAS_KEY, JSON.stringify({ tipo, usuario: userVal, senha: senhaVal }));
-          } else {
-            localStorage.removeItem(CREDENCIAIS_SALVAS_KEY);
-          }
-          usuarioAtual = { nome: ADM_CREDENCIAIS.nome, tipo: "adm" };
-          abrirPainel("adm");
-        } else {
-          alert("Credenciais de ADM inválidas!");
-        }
-        return;
-      }
-
-      if (tipo === "motoboy") {
-        if (manterSalvo) {
-          localStorage.setItem(CREDENCIAIS_SALVAS_KEY, JSON.stringify({ tipo, usuario: userVal, senha: senhaVal }));
-        } else {
-          localStorage.removeItem(CREDENCIAIS_SALVAS_KEY);
-        }
-        usuarioAtual = { nome: "Motoboy Parceiro", tipo: "motoboy" };
-        abrirPainel("motoboy");
-        return;
-      }
-
-      const user = DB.usuarios.find(u => (u.email === userVal || u.doc === userVal) && u.senha === senhaVal);
-      if (!user) {
-        alert("Credenciais incorretas! Verifique seu E-mail/CNPJ e Senha.");
-        return;
-      }
-
-      if (manterSalvo) {
-        localStorage.setItem(CREDENCIAIS_SALVAS_KEY, JSON.stringify({ tipo, usuario: userVal, senha: senhaVal }));
-      } else {
-        localStorage.removeItem(CREDENCIAIS_SALVAS_KEY);
-      }
-
-      usuarioAtual = { ...user, tipo: "empresa" };
-      abrirPainel("empresa");
-    }
-
-    function abrirPainel(tipo) {
-      document.getElementById("painelAuth").classList.add("hidden");
-      document.getElementById("userHeader").classList.remove("hidden");
-      document.getElementById("painelAdm").classList.add("hidden");
-      document.getElementById("painelEmpresa").classList.add("hidden");
-      document.getElementById("painelMotoboy").classList.add("hidden");
-
-      if (tipo === "adm") {
-        document.getElementById("userNameLabel").textContent = "ADM • A. LOGISTICS";
-        document.getElementById("painelAdm").classList.remove("hidden");
-        renderAdm();
-      } else if (tipo === "empresa") {
-        const atualDb = DB.usuarios.find(u => u.email === usuarioAtual.email) || usuarioAtual;
-        document.getElementById("userNameLabel").textContent = atualDb.nome;
-        document.getElementById("tituloEmpresa").textContent = `Recarga & Planos — ${atualDb.nome}`;
-        document.getElementById("saldoCotaLabel").textContent = `${atualDb.cota} / ${atualDb.totalCota} entregas disponíveis`;
-        document.getElementById("painelEmpresa").classList.remove("hidden");
-        renderMotoboysEmpresa();
-      } else {
-        document.getElementById("userNameLabel").textContent = "Motoboy em Campo";
-        document.getElementById("painelMotoboy").classList.remove("hidden");
-      }
-    }
-
-    function fazerLogout() {
-      usuarioAtual = null;
-      document.getElementById("userHeader").classList.add("hidden");
-      document.getElementById("painelAdm").classList.add("hidden");
-      document.getElementById("painelEmpresa").classList.add("hidden");
-      document.getElementById("painelMotoboy").classList.add("hidden");
-      document.getElementById("painelAuth").classList.remove("hidden");
-      carregarCredenciaisSalvas();
-    }
-
-    function cadastrarMotoboyAdm(e) {
-      e.preventDefault();
-      const nome = document.getElementById("admMotoNome").value.trim();
-      const veiculo = document.getElementById("admMotoVeiculo").value.trim();
-      const base = document.getElementById("admMotoBase").value.trim();
-      const rota = document.getElementById("admMotoRota").value;
-      const status = document.getElementById("admMotoStatus").value;
-
-      DB.motoboys.unshift({
-        id: "MB-" + Date.now().toString().slice(-4),
-        nome,
-        veiculo,
-        base,
-        rota,
-        status
-      });
-      saveDB();
-      e.target.reset();
-      renderAdm();
-      alert(`Motoboy ${nome} cadastrado na rota: ${rota}`);
-    }
-
-    function alternarStatusMotoboy(id) {
-      const m = DB.motoboys.find(x => x.id === id);
-      if (!m) return;
-      m.status = m.status === "Online" ? "Offline" : "Online";
-      saveDB();
-      renderAdm();
-    }
-
-    function definirCotaEmpresa(email, novaQtd) {
-      const val = Number(novaQtd);
-      if (isNaN(val) || val < 0) {
-        alert("Digite um número de cota válido!");
-        return;
-      }
-      const emp = DB.usuarios.find(u => u.email === email);
-      if (!emp) return;
-      emp.cota = val;
-      if (val > emp.totalCota) emp.totalCota = val;
-      saveDB();
-      renderAdm();
-    }
-
-    function adicionarSaldoEmpresa(email, qtd) {
-      const emp = DB.usuarios.find(u => u.email === email);
-      if (!emp) return;
-      emp.cota += qtd;
-      emp.totalCota += qtd;
-      saveDB();
-      renderAdm();
-    }
-
-    function abrirModalEdicaoEmpresa(email) {
-      const emp = DB.usuarios.find(u => u.email === email);
-      if (!emp) return;
-      document.getElementById("editEmpresaEmailOriginal").value = emp.email;
-      document.getElementById("editEmpresaNome").value = emp.nome;
-      document.getElementById("editEmpresaDoc").value = emp.doc;
-      document.getElementById("editEmpresaEmail").value = emp.email;
-      document.getElementById("editEmpresaFone").value = emp.fone;
-      document.getElementById("editEmpresaSenha").value = emp.senha;
-      document.getElementById("editEmpresaModal").classList.add("open");
-    }
-
-    function fecharModalEdicaoEmpresa() {
-      document.getElementById("editEmpresaModal").classList.remove("open");
-    }
-
-    function salvarEdicaoEmpresa(e) {
-      e.preventDefault();
-      const emailOriginal = document.getElementById("editEmpresaEmailOriginal").value;
-      const emp = DB.usuarios.find(u => u.email === emailOriginal);
-      if (!emp) return;
-
-      emp.nome = document.getElementById("editEmpresaNome").value.trim();
-      emp.doc = document.getElementById("editEmpresaDoc").value.trim();
-      emp.email = document.getElementById("editEmpresaEmail").value.trim().toLowerCase();
-      emp.fone = document.getElementById("editEmpresaFone").value.trim();
-      emp.senha = document.getElementById("editEmpresaSenha").value;
-
-      saveDB();
-      fecharModalEdicaoEmpresa();
-      renderAdm();
-      alert(`Cadastro da empresa "${emp.nome}" atualizado com sucesso!`);
-    }
-
-    function renderAdm() {
-      const onlineCount = DB.motoboys.filter(m => m.status === "Online").length;
-      const saldoTotal = DB.usuarios.reduce((acc, u) => acc + Number(u.cota || 0), 0);
-
-      document.getElementById("admTotalEmpresas").textContent = DB.usuarios.length;
-      document.getElementById("admTotalSaldo").textContent = saldoTotal;
-      document.getElementById("admMotosOnline").textContent = onlineCount;
-      document.getElementById("admTotalMotos").textContent = DB.motoboys.length;
-
-      const listaMotos = document.getElementById("admListaMotoboys");
-      listaMotos.innerHTML = DB.motoboys.map(m => `
-        <div class="stop">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong>${m.nome} <span class="muted">(${m.veiculo})</span></strong>
-            <span class="pill ${m.status === "Online" ? "ok" : "off"}">${m.status}</span>
-          </div>
-          <p class="muted" style="margin-top:4px;">Rota atual: <strong style="color:var(--text);">${m.rota}</strong></p>
-          <p class="muted" style="margin-top:2px;">Base: ${m.base}</p>
-          <div class="actions">
-            <button class="small" onclick="alternarStatusMotoboy('${m.id}')">
-              Mudar para ${m.status === "Online" ? "Offline" : "Online"}
-            </button>
-          </div>
-        </div>
-      `).join("");
-
-      const tbody = document.getElementById("admTabelaEmpresas");
-      tbody.innerHTML = DB.usuarios.map(u => `
-        <tr>
-          <td><strong>${u.nome}</strong></td>
-          <td>${u.doc}</td>
-          <td>${u.email}<br><span class="muted">${u.fone}</span></td>
-          <td><span class="pill ok">${u.cota} / ${u.totalCota}</span></td>
-          <td>
-            <div class="input-inline">
-              <input type="number" id="cotaInput_${u.email.replace(/[@.]/g,'_')}" value="${u.cota}" min="0" />
-              <button class="small gold" onclick="definirCotaEmpresa('${u.email}', document.getElementById('cotaInput_${u.email.replace(/[@.]/g,'_')}').value)">Salvar</button>
-            </div>
-            <div class="actions" style="margin-top:4px;">
-              <button class="small" onclick="adicionarSaldoEmpresa('${u.email}', 10)">+10</button>
-              <button class="small" onclick="adicionarSaldoEmpresa('${u.email}', 50)">+50</button>
-            </div>
-          </td>
-          <td>
-            <button class="small" onclick="abrirModalEdicaoEmpresa('${u.email}')">Editar Cadastro</button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function renderMotoboysEmpresa() {
-      const container = document.getElementById("empresaListaMotoboys");
-      container.innerHTML = DB.motoboys.map(m => `
-        <div class="stop">
-          <div style="display:flex; justify-content:space-between; gap:8px;">
-            <strong>${m.nome}</strong>
-            <span class="pill ${m.status === "Online" ? "ok" : "off"}">${m.status}</span>
-          </div>
-          <p class="muted" style="margin-top:4px;">Rota: ${m.rota}</p>
-          <p class="muted" style="margin-top:2px;">Moto: ${m.veiculo} • Base: ${m.base}</p>
-        </div>
-      `).join("");
-    }
-
-    function setEtapa(num) {
-      for (let i = 1; i <= 5; i++) {
-        document.getElementById("etapa" + i).classList.toggle("hidden", i !== num);
-      }
-      document.querySelectorAll(".steps button").forEach((btn, idx) => {
-        btn.classList.toggle("active", idx + 1 === num);
-      });
-    }
-
-    function calcMotoboys() {
-      const qtd = Math.max(1, Number(document.getElementById("qtdReq").value || 1));
-      const motos = Math.max(1, Math.ceil(qtd / 8));
-      document.getElementById("qtdMotoReq").textContent = motos + (motos === 1 ? " motoboy" : " motoboys");
-    }
-
-    function registrarLote() {
-      const turno = document.getElementById("turnoReq").value;
-      const praca = document.getElementById("pracaReq").value;
-      const qtd = document.getElementById("qtdReq").value;
-      const cod = "#LOG-" + Math.floor(1000 + Math.random() * 9000);
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${cod}</td><td>${praca} • ${turno}</td><td>${qtd}</td><td><span class="pill">Solicitado</span></td>`;
-      document.getElementById("historicoBody").prepend(tr);
-      alert(`Solicitação ${cod} enviada por ${usuarioAtual?.nome || "Empresa"} para ${praca} (${turno}) com ${qtd} entregas.`);
-      setEtapa(5);
-    }
-
-    function marcarStatus(btn, texto) {
-      const box = btn.closest(".stop");
-      const badge = box.querySelector(".pill");
-      badge.textContent = texto;
-      badge.classList.add("ok");
-    }
-
-    function pagarCartao(valor, plano) {
-      if (LINK_CARTAO_CREDITO.includes("seu-link-de-pagamento")) {
-        alert(`Plano selecionado: ${plano} (R$ ${valor.toFixed(2)}). Cole o seu link de pagamento real na variável LINK_CARTAO_CREDITO no código.`);
-        return;
-      }
-      window.open(LINK_CARTAO_CREDITO, "_blank");
-    }
-
-    function formatEMV(id, value) {
-      const len = String(value.length).padStart(2, "0");
-      return id + len + value;
-    }
-
-    function crc16(str) {
-      let crc = 0xFFFF;
-      for (let i = 0; i < str.length; i++) {
-        crc ^= str.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) {
-          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
-        }
-      }
-      return crc.toString(16).toUpperCase().padStart(4, "0");
-    }
-
-    function gerarPayloadPix(valor) {
-      const nome = NOME_RECEBEDOR.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().slice(0, 25);
-      const cidade = CIDADE_RECEBEDOR.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().slice(0, 15);
-      const valorFmt = Number(valor).toFixed(2);
-      const gui = formatEMV("00", "br.gov.bcb.pix") + formatEMV("01", CHAVE_PIX);
-      const semCrc =
-        formatEMV("00", "01") +
-        formatEMV("26", gui) +
-        formatEMV("52", "0000") +
-        formatEMV("53", "986") +
-        formatEMV("54", valorFmt) +
-        formatEMV("58", "BR") +
-        formatEMV("59", nome) +
-        formatEMV("60", cidade) +
-        formatEMV("62", formatEMV("05", "***")) +
-        "6304";
-      return semCrc + crc16(semCrc);
-    }
-
-    function abrirPix(valor, plano) {
-      const payload = gerarPayloadPix(valor);
-      document.getElementById("pixDescricao").textContent = `${plano} — R$ ${Number(valor).toFixed(2).replace(".", ",")}`;
-      document.getElementById("pixCopiaCola").value = payload;
-      const qrBox = document.getElementById("qrcodeBox");
-      qrBox.innerHTML = "";
-      new QRCode(qrBox, { text: payload, width: 190, height: 190 });
-      document.getElementById("pixModal").classList.add("open");
-    }
-
-    function fecharPix() {
-      document.getElementById("pixModal").classList.remove("open");
-    }
-
-    function copiarPix() {
-      const input = document.getElementById("pixCopiaCola");
-      input.select();
-      input.setSelectionRange(0, 99999);
-      navigator.clipboard?.writeText(input.value);
-      alert("Código Pix Copia e Cola copiado!");
-    }
-
-    carregarCredenciaisSalvas();
-  </script>
-</body>
-</html>
+      document.getElementById("loginSenha").value = senha
