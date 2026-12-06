@@ -3,259 +3,535 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Araújo Logistic — Alogistic Beta 1.0</title>
+  <title>A. LOGISTICS — Soluções em Logística (Beta 1.0)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --card: #192232;
+      --border: #28354d;
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --border: #334155;
-      --ok: #16a34a;
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --ok: #22c55e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
-    .container { max-width: 960px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    h1 { font-size: 1.25rem; }
-    .badge { font-size: 0.75rem; background: var(--accent); padding: 3px 8px; border-radius: 999px; }
-    .tabs { display: flex; gap: 8px; }
-    button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); border-color: var(--accent); }
-    button.primary:hover { background: var(--accent-hover); }
-    button.small { padding: 5px 10px; font-size: 0.85rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    .card h2 { font-size: 1rem; margin-bottom: 12px; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; margin-bottom: 4px; }
-    input, select { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
-    .delivery-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; background: rgba(15, 23, 42, 0.5); }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--gold); background: #0f1622; }
+    .brand-title { font-weight: 800; letter-spacing: 0.5px; font-size: 1.05rem; }
+    .brand-sub { font-size: 0.75rem; color: var(--muted); }
+    .user-info { display: flex; align-items: center; gap: 10px; }
+    button { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+    button.gold { background: var(--gold); color: #0b0f17; border-color: var(--gold); }
+    button.gold:hover { background: var(--gold-dark); }
+    button.active { outline: 2px solid var(--gold); }
+    .steps { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .plan-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .price { font-size: 1.3rem; font-weight: 800; color: var(--gold); }
     .muted { color: var(--muted); font-size: 0.85rem; }
-    .status { font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; background: var(--border); }
-    .status.coletada { background: var(--accent); }
-    .status.entregue { background: var(--ok); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.9rem; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #233046; color: var(--gold); }
+    .pill.ok { background: rgba(34, 197, 94, 0.15); color: var(--ok); }
+    .stop { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .hidden { display: none; }
-    video { width: 100%; max-height: 240px; border-radius: 8px; background: #000; margin-top: 8px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; max-width: 420px; width: 100%; padding: 20px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Araújo Logistic <span class="badge">Alogistic Beta 1.0</span></h1>
-        <p class="muted">Gestão de rotas, cotas e entregas — João Pessoa & Região</p>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">A.L</div>
+        <div>
+          <div class="brand-title">A. LOGISTICS <span class="pill">BETA 1.0</span></div>
+          <div class="brand-sub">Soluções em Logística • João Pessoa & Região</div>
+        </div>
       </div>
-      <div class="tabs">
-        <button id="tabParceiro" class="primary" onclick="switchView('parceiro')">Parceiro (Solicitar)</button>
-        <button id="tabEntregador" onclick="switchView('entregador')">Entregador (Rota)</button>
+      <div id="userHeader" class="user-info hidden">
+        <span id="userNameLabel" class="pill">Empresa</span>
+        <button onclick="fazerLogout()">Sair</button>
       </div>
-    </header>
+    </div>
 
-    <section id="viewParceiro">
-      <div class="grid">
-        <div class="card">
-          <h2>Nova Solicitação de Entrega</h2>
-          <form id="orderForm">
-            <label for="parceiroNome">Estabelecimento Parceiro</label>
-            <input id="parceiroNome" required placeholder="Ex.: Droga Vet Bessa" />
+    <!-- TELA DE AUTENTICAÇÃO (LOGIN / CADASTRO) -->
+    <div id="painelAuth" class="card" style="max-width: 460px; margin: 40px auto;">
+      <div class="auth-tabs">
+        <button id="btnTabLogin" class="gold" style="flex:1" onclick="setAuthTab('login')">Entrar</button>
+        <button id="btnTabCadastro" style="flex:1" onclick="setAuthTab('cadastro')">Novo Cliente (Cadastrar)</button>
+      </div>
 
-            <label for="bairro">Bairro / Destino</label>
-            <select id="bairro" required>
-              <option value="Bessa">Bessa</option>
-              <option value="Manaíra">Manaíra</option>
-              <option value="Tambaú">Tambaú</option>
-              <option value="Cabo Branco">Cabo Branco</option>
-              <option value="Altiplano">Altiplano</option>
-              <option value="Mangabeira">Mangabeira</option>
-              <option value="Paratibe">Paratibe</option>
-              <option value="Cruz das Armas">Cruz das Armas</option>
-              <option value="Cabedelo / Intermares">Cabedelo / Intermares</option>
+      <!-- FORMULÁRIO DE LOGIN -->
+      <form id="formLogin" onsubmit="realizarLogin(event)">
+        <h2>Acessar Conta</h2>
+        <p class="muted">Entre com as suas credenciais de parceiro ou motoboy</p>
+        
+        <label>Tipo de Perfil</label>
+        <select id="loginTipo">
+          <option value="empresa">Empresa Parceira (Cliente)</option>
+          <option value="motoboy">Motoboy Parceiro</option>
+        </select>
+
+        <label>E-mail ou CNPJ/CPF</label>
+        <input id="loginUsuario" required placeholder="exemplo@empresa.com ou 00.000.000/0001-00" />
+
+        <label>Senha</label>
+        <input id="loginSenha" type="password" required placeholder="••••••••" />
+
+        <button type="submit" class="gold" style="width: 100%; margin-top: 16px;">Entrar no Sistema</button>
+      </form>
+
+      <!-- FORMULÁRIO DE CADASTRO -->
+      <form id="formCadastro" class="hidden" onsubmit="realizarCadastro(event)">
+        <h2>Cadastro de Novo Cliente</h2>
+        <p class="muted">Registre o seu estabelecimento para começar a solicitar entregas</p>
+
+        <label>Nome do Estabelecimento / Empresa</label>
+        <input id="cadNome" required placeholder="Ex.: Farmácia São Paulo / Loja Exemplo" />
+
+        <label>CNPJ ou CPF</label>
+        <input id="cadDocumento" required placeholder="00.000.000/0001-00" />
+
+        <label>E-mail de Contato</label>
+        <input id="cadEmail" type="email" required placeholder="contato@empresa.com" />
+
+        <label>WhatsApp / Telefone</label>
+        <input id="cadFone" required placeholder="83999999999" />
+
+        <label>Crie uma Senha</label>
+        <input id="cadSenha" type="password" required placeholder="••••••••" />
+
+        <button type="submit" class="gold" style="width: 100%; margin-top: 16px;">Criar Conta Parceira</button>
+      </form>
+    </div>
+
+    <!-- PAINEL EMPRESA PARCEIRA (APÓS LOGIN) -->
+    <div id="painelEmpresa" class="hidden">
+      <div class="steps">
+        <button class="active" onclick="setEtapa(1)">1. Recarga & Planos</button>
+        <button onclick="setEtapa(2)">2. Solicitar Entregas</button>
+        <button onclick="setEtapa(3)">3. Rotas & Motoboys</button>
+        <button onclick="setEtapa(4)">4. Desempenho</button>
+        <button onclick="setEtapa(5)">5. Histórico</button>
+      </div>
+
+      <!-- ETAPA 1: RECARGA & PLANOS -->
+      <div id="etapa1" class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <div>
+            <h2 id="tituloEmpresa">Recarga & Planos de Cota</h2>
+            <p class="muted">Saldo de entregas da sua conta parceira</p>
+          </div>
+          <div class="pill ok" id="saldoCotaLabel">0 / 0 entregas disponíveis</div>
+        </div>
+
+        <div class="grid-4">
+          <div class="plan-box">
+            <div>
+              <span class="pill">PLANO TESTE</span>
+              <h3 style="margin-top:6px;">10 Entregas</h3>
+              <p class="muted">Validação de rota e demanda</p>
+            </div>
+            <div>
+              <div class="price">R$ 80,00</div>
+              <div class="actions">
+                <button class="gold" style="flex:1" onclick="abrirPix(80, 'Plano Teste (10 entregas)')">Pix</button>
+                <button style="flex:1" onclick="pagarCartao(80, 'Plano Teste (10 entregas)')">Crédito</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="plan-box">
+            <div>
+              <span class="pill">STARTER</span>
+              <h3 style="margin-top:6px;">50 Entregas</h3>
+              <p class="muted">Pacote semanal / baixo giro</p>
+            </div>
+            <div>
+              <div class="price">R$ 375,00</div>
+              <div class="actions">
+                <button class="gold" style="flex:1" onclick="abrirPix(375, 'Starter (50 entregas)')">Pix</button>
+                <button style="flex:1" onclick="pagarCartao(375, 'Starter (50 entregas)')">Crédito</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="plan-box">
+            <div>
+              <span class="pill">PRATA</span>
+              <h3 style="margin-top:6px;">500 Entregas</h3>
+              <p class="muted">Operação contínua multi-rota</p>
+            </div>
+            <div>
+              <div class="price">R$ 3.250,00</div>
+              <div class="actions">
+                <button class="gold" style="flex:1" onclick="abrirPix(3250, 'Prata (500 entregas)')">Pix</button>
+                <button style="flex:1" onclick="pagarCartao(3250, 'Prata (500 entregas)')">Crédito</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="plan-box">
+            <div>
+              <span class="pill">OURO</span>
+              <h3 style="margin-top:6px;">1000 Entregas</h3>
+              <p class="muted">Alto volume mensal prioritário</p>
+            </div>
+            <div>
+              <div class="price">R$ 6.000,00</div>
+              <div class="actions">
+                <button class="gold" style="flex:1" onclick="abrirPix(6000, 'Ouro (1000 entregas)')">Pix</button>
+                <button style="flex:1" onclick="pagarCartao(6000, 'Ouro (1000 entregas)')">Crédito</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPA 2: SOLICITAR ENTREGAS -->
+      <div id="etapa2" class="card hidden">
+        <h2>Solicitar Entregas</h2>
+        <div class="grid-2">
+          <div>
+            <label>Turno</label>
+            <select id="turnoReq">
+              <option>Manhã</option>
+              <option>Tarde</option>
+              <option>Noite</option>
             </select>
-
-            <label for="clienteFone">WhatsApp do Cliente (DDD + Número)</label>
-            <input id="clienteFone" required placeholder="83999999999" />
-
-            <label for="pagamento">Forma de Pagamento</label>
-            <select id="pagamento" required>
-              <option value="Dinheiro">Dinheiro</option>
-              <option value="Cartão de Crédito">Cartão de Crédito</option>
+            <label>Horário de Coleta</label>
+            <select id="horaReq">
+              <option>08:00</option>
+              <option>09:00</option>
+              <option>10:00</option>
             </select>
-
-            <label for="valor">Valor a Cobrar (R$)</label>
-            <input id="valor" type="number" step="0.01" min="0" value="0.00" />
-
-            <button type="submit" class="primary" style="margin-top: 14px; width: 100%;">Registrar Entrega</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>Painel de Cota Mensal</h2>
-          <p class="muted">Plano ativo: <strong id="planoLabel">Pacote 150 entregas</strong></p>
-          <p style="margin-top: 8px;">Utilizadas: <strong id="cotaUsada">0</strong> / <span id="cotaTotal">150</span></p>
-          <label for="planoSelect">Ajustar Plano de Cota</label>
-          <select id="planoSelect" onchange="updateQuota()">
-            <option value="10">Pacote 10 entregas</option>
-            <option value="50">Pacote 50 entregas</option>
-            <option value="100">Pacote 100 entregas</option>
-            <option value="150" selected>Pacote 150 entregas</option>
-          </select>
-          <button class="small" style="margin-top: 12px;" onclick="requestPayout()">Solicitar Repasse / Fechamento</button>
+            <label>Praça / Região</label>
+            <select id="pracaReq">
+              <option>João Pessoa</option>
+              <option>Cabedelo</option>
+              <option>Bayeux</option>
+              <option>Santa Rita</option>
+            </select>
+          </div>
+          <div>
+            <label>Quantidade de Entregas</label>
+            <input type="number" id="qtdReq" value="12" min="1" oninput="calcMotoboys()" />
+            <p class="muted" style="margin-top:10px;">Estimativa de motoboys necessários: <strong id="qtdMotoReq" style="color:var(--gold);">2 motoboys</strong></p>
+            <button class="gold" style="margin-top:14px; width:100%;" onclick="registrarLote()">Enviar Solicitação de Lote</button>
+          </div>
         </div>
       </div>
-    </section>
 
-    <section id="viewEntregador" class="hidden">
+      <!-- ETAPA 3: ROTAS & MOTOBOYS -->
+      <div id="etapa3" class="card hidden">
+        <h2>Rotas & Motoboys em Campo</h2>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="stop">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>Cássio Lamartine</strong>
+              <span class="pill ok">Em Rota • Zona Sul</span>
+            </div>
+            <p class="muted" style="margin-top:4px;">Mangabeira, Bancários, Valentina</p>
+            <p class="muted" style="margin-top:6px;">Entregue: <strong>6</strong> • Pendente: <strong>2</strong></p>
+          </div>
+          <div class="stop">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>Jônatas Silva</strong>
+              <span class="pill">Em Rota • Orla / Leste</span>
+            </div>
+            <p class="muted" style="margin-top:4px;">Manaíra, Tambaú, Bessa</p>
+            <p class="muted" style="margin-top:6px;">Entregue: <strong>5</strong> • Pendente: <strong>3</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPA 4: DESEMPENHO -->
+      <div id="etapa4" class="card hidden">
+        <h2>Desempenho Operacional</h2>
+        <div class="grid-4" style="margin-top:12px;">
+          <div class="plan-box"><span class="muted">Taxa de Sucesso</span><div class="price">98.4%</div></div>
+          <div class="plan-box"><span class="muted">Tempo Médio</span><div class="price">38 min</div></div>
+          <div class="plan-box"><span class="muted">Cota Utilizada</span><div class="price">72.8%</div></div>
+          <div class="plan-box"><span class="muted">Ocorrências (7 min)</span><div class="price">1.6%</div></div>
+        </div>
+      </div>
+
+      <!-- ETAPA 5: HISTÓRICO -->
+      <div id="etapa5" class="card hidden">
+        <h2>Histórico de Lotes</h2>
+        <table style="margin-top:10px;">
+          <thead>
+            <tr><th>Lote</th><th>Praça / Turno</th><th>Qtd</th><th>Status</th></tr>
+          </thead>
+          <tbody id="historicoBody">
+            <tr><td>#LOG-9821</td><td>João Pessoa • Manhã</td><td>18</td><td><span class="pill ok">Concluído</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAINEL MOTOBOY PARCEIRO (APÓS LOGIN) -->
+    <div id="painelMotoboy" class="hidden">
       <div class="card">
-        <h2>Scanner de Comanda na Coleta</h2>
-        <p class="muted">Disponível exclusivamente ao coletar o pedido na origem.</p>
-        <div class="row" style="margin-top: 10px;">
-          <button class="small primary" onclick="startCamera()">Abrir Câmera de Coleta</button>
-          <button class="small" onclick="stopCamera()">Fechar Câmera</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>Painel do Motoboy — Diária R$ 130,00</h2>
+            <p class="muted">1º Turno Manhã: <strong>R$ 65,00</strong> • 2º Turno Tarde: <strong>R$ 65,00</strong></p>
+          </div>
+          <button class="gold" onclick="document.getElementById('inputComanda').click()">DIGITALIZAR COMANDA POR FOTO</button>
+          <input type="file" id="inputComanda" accept="image/*" capture="environment" class="hidden" onchange="alert('Comanda anexada: ' + (this.files[0]?.name || 'foto'))" />
         </div>
-        <video id="cameraPreview" autoplay playsinline class="hidden"></video>
-        <label for="comandaCodigo">Código / Identificador da Comanda</label>
-        <input id="comandaCodigo" placeholder="Ex.: CMD-1042" />
-      </div>
 
-      <div class="card">
-        <h2>Fila de Entregas</h2>
-        <div id="deliveryList"></div>
+        <div class="stop">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>Parada #01 — Manaíra (Av. Edson Ramalho)</strong>
+            <span class="pill">Próxima Parada</span>
+          </div>
+          <div class="actions">
+            <button class="gold" onclick="marcarStatus(this, 'ENTREGUE (FOTO REGISTRADA)')">ENTREGUE (TIRAR FOTO)</button>
+            <button onclick="marcarStatus(this, 'DEIXEI COM VIZINHO')">DEIXEI COM VIZINHO</button>
+            <button onclick="marcarStatus(this, 'CLIENTE AUSENTE (7 MIN)')">CLIENTE AUSENTE (7 MIN)</button>
+          </div>
+        </div>
+
+        <div class="stop">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>Parada #02 — Mangabeira (Cidade Verde)</strong>
+            <span class="pill">Pendente</span>
+          </div>
+          <div class="actions">
+            <button class="gold" onclick="marcarStatus(this, 'ENTREGUE (FOTO REGISTRADA)')">ENTREGUE (TIRAR FOTO)</button>
+            <button onclick="marcarStatus(this, 'DEIXEI COM VIZINHO')">DEIXEI COM VIZINHO</button>
+            <button onclick="marcarStatus(this, 'CLIENTE AUSENTE (7 MIN)')">CLIENTE AUSENTE (7 MIN)</button>
+          </div>
+        </div>
       </div>
-    </section>
+    </div>
+  </div>
+
+  <!-- MODAL PIX (QR CODE + COPIA E COLA) -->
+  <div id="pixModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Pagamento via Pix</h3>
+      <p class="muted" id="pixDescricao" style="margin-top:4px;"></p>
+      <div id="qrcodeBox" style="display:flex; justify-content:center; margin:14px 0;"></div>
+      <label style="text-align:center;">Pix Copia e Cola (CNPJ 41.851.968/0001-09)</label>
+      <input type="text" id="pixCopiaCola" readonly style="text-align:center; font-size:0.75rem; margin-bottom:10px;" />
+      <div class="actions" style="justify-content:center;">
+        <button class="gold" onclick="copiarPix()">Copiar Pix Copia e Cola</button>
+        <button onclick="fecharPix()">Fechar</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'alogistic_beta_1_0_data';
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      quotaLimit: 150,
-      deliveries: []
+    const CHAVE_PIX = "41851968000109";
+    const NOME_RECEBEDOR = "CARLOS IAGO ARAUJO DE LIMA";
+    const CIDADE_RECEBEDOR = "JOAO PESSOA";
+    const LINK_CARTAO_CREDITO = "https://mpago.la/seu-link-de-pagamento";
+
+    // Banco de dados em memória/localStorage com conta inicial da Drogavet
+    let DB = JSON.parse(localStorage.getItem('alogistics_db')) || {
+      usuarios: [
+        { nome: "Droga Vet Bessa", doc: "41851968000109", email: "drogavet@parceiro.com", fone: "83999999999", senha: "123", cota: 182, totalCota: 250 }
+      ]
     };
-    let activeStream = null;
+    let usuarioAtual = null;
 
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      render();
+    function saveDB() {
+      localStorage.setItem('alogistics_db', JSON.stringify(DB));
     }
 
-    function switchView(view) {
-      document.getElementById('viewParceiro').classList.toggle('hidden', view !== 'parceiro');
-      document.getElementById('viewEntregador').classList.toggle('hidden', view !== 'entregador');
-      document.getElementById('tabParceiro').classList.toggle('primary', view === 'parceiro');
-      document.getElementById('tabEntregador').classList.toggle('primary', view === 'entregador');
-      if (view !== 'entregador') stopCamera();
+    function setAuthTab(tab) {
+      document.getElementById('formLogin').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('formCadastro').classList.toggle('hidden', tab !== 'cadastro');
+      document.getElementById('btnTabLogin').classList.toggle('gold', tab === 'login');
+      document.getElementById('btnTabCadastro').classList.toggle('gold', tab === 'cadastro');
     }
 
-    document.getElementById('orderForm').addEventListener('submit', (e) => {
+    function realizarCadastro(e) {
       e.preventDefault();
-      const item = {
-        id: 'DEL-' + Date.now().toString().slice(-5),
-        parceiro: document.getElementById('parceiroNome').value.trim(),
-        bairro: document.getElementById('bairro').value,
-        fone: document.getElementById('clienteFone').value.trim().replace(/\D/g, ''),
-        pagamento: document.getElementById('pagamento').value,
-        valor: Number(document.getElementById('valor').value || 0).toFixed(2),
-        status: 'Aguardando Coleta',
-        comanda: ''
-      };
-      state.deliveries.unshift(item);
-      e.target.reset();
-      save();
-    });
+      const nome = document.getElementById('cadNome').value.trim();
+      const doc = document.getElementById('cadDocumento').value.trim();
+      const email = document.getElementById('cadEmail').value.trim().toLowerCase();
+      const fone = document.getElementById('cadFone').value.trim();
+      const senha = document.getElementById('cadSenha').value;
 
-    function updateQuota() {
-      state.quotaLimit = Number(document.getElementById('planoSelect').value);
-      save();
-    }
-
-    function requestPayout() {
-      const concluidas = state.deliveries.filter(d => d.status === 'Entregue').length;
-      alert(`Solicitação de repasse registrada. Entregas concluídas no ciclo: ${concluidas}.`);
-    }
-
-    async function startCamera() {
-      try {
-        activeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        const video = document.getElementById('cameraPreview');
-        video.srcObject = activeStream;
-        video.classList.remove('hidden');
-      } catch (err) {
-        alert('Não foi possível acessar a câmera. Digite o código da comanda manualmente.');
-      }
-    }
-
-    function stopCamera() {
-      if (activeStream) {
-        activeStream.getTracks().forEach(t => t.stop());
-        activeStream = null;
-      }
-      document.getElementById('cameraPreview').classList.add('hidden');
-    }
-
-    function coletarEntrega(id) {
-      const codigo = document.getElementById('comandaCodigo').value.trim() || ('CMD-' + id.slice(-4));
-      const d = state.deliveries.find(x => x.id === id);
-      if (!d) return;
-      d.status = 'Coletada';
-      d.comanda = codigo;
-      document.getElementById('comandaCodigo').value = '';
-      stopCamera();
-      save();
-    }
-
-    function avisarCliente(id) {
-      const d = state.deliveries.find(x => x.id === id);
-      if (!d) return;
-      const msg = encodeURIComponent(
-        `Olá! O entregador da Araújo Logistic chegou ao local da entrega (${d.bairro}). Aguardamos por até 7 minutos antes do retorno.`
-      );
-      window.open(`https://wa.me/55${d.fone}?text=${msg}`, '_blank');
-    }
-
-    function concluirEntrega(id) {
-      const d = state.deliveries.find(x => x.id === id);
-      if (!d) return;
-      d.status = 'Entregue';
-      save();
-    }
-
-    function render() {
-      document.getElementById('quotaTotal').textContent = state.quotaLimit;
-      document.getElementById('planoLabel').textContent = `Pacote ${state.quotaLimit} entregas`;
-      document.getElementById('planoSelect').value = String(state.quotaLimit);
-      document.getElementById('cotaUsada').textContent = state.deliveries.length;
-
-      const list = document.getElementById('deliveryList');
-      if (!state.deliveries.length) {
-        list.innerHTML = '<p class="muted">Nenhuma entrega na fila no momento.</p>';
+      if (DB.usuarios.find(u => u.email === email || u.doc === doc)) {
+        alert("Já existe uma conta cadastrada com este E-mail ou CNPJ/CPF!");
         return;
       }
 
-      list.innerHTML = state.deliveries.map(d => `
-        <div class="delivery-item">
-          <div class="row">
-            <strong>${d.id} — ${d.bairro}</strong>
-            <span class="status ${d.status === 'Coletada' ? 'coletada' : d.status === 'Entregue' ? 'entregue' : ''}">${d.status}</span>
-          </div>
-          <p class="muted">Parceiro: ${d.parceiro} | Pagamento: ${d.pagamento} (R$ ${d.valor})${d.comanda ? ' | Comanda: ' + d.comanda : ''}</p>
-          <div class="row" style="margin-top: 10px;">
-            ${d.status === 'Aguardando Coleta'
-              ? `<button class="small primary" onclick="coletarEntrega('${d.id}')">Confirmar Coleta (Comanda)</button>`
-              : ''}
-            ${d.status === 'Coletada'
-              ? `
-                <button class="small" onclick="avisarCliente('${d.id}')">WhatsApp Chegada (7 min)</button>
-                <button class="small primary" onclick="concluirEntrega('${d.id}')">Concluir Entrega</button>
-              `
-              : ''}
-          </div>
-        </div>
-      `).join('');
+      const novoUsuario = { nome, doc, email, fone, senha, cota: 0, totalCota: 0 };
+      DB.usuarios.push(novoUsuario);
+      saveDB();
+      alert("Cadastro realizado com sucesso! Faça login para continuar.");
+      setAuthTab('login');
+      document.getElementById('loginUsuario').value = email;
+      document.getElementById('loginSenha').value = senha;
     }
 
-    render();
+    function realizarLogin(e) {
+      e.preventDefault();
+      const tipo = document.getElementById('loginTipo').value;
+      const userVal = document.getElementById('loginUsuario').value.trim().toLowerCase();
+      const senhaVal = document.getElementById('loginSenha').value;
+
+      if (tipo === 'motoboy') {
+        // Acesso simples para motoboy parceiro
+        usuarioAtual = { nome: "Motoboy Parceiro", tipo: 'motoboy' };
+        abrirPainel('motoboy');
+        return;
+      }
+
+      const user = DB.usuarios.find(u => (u.email === userVal || u.doc === userVal) && u.senha === senhaVal);
+      if (!user) {
+        alert("Credenciais incorretas! Verifique seu E-mail/CNPJ e Senha.");
+        return;
+      }
+
+      usuarioAtual = user;
+      usuarioAtual.tipo = 'empresa';
+      abrirPainel('empresa');
+    }
+
+    function abrirPainel(tipo) {
+      document.getElementById('painelAuth').classList.add('hidden');
+      document.getElementById('userHeader').classList.remove('hidden');
+
+      if (tipo === 'empresa') {
+        document.getElementById('userNameLabel').textContent = usuarioAtual.nome;
+        document.getElementById('tituloEmpresa').textContent = `Recarga & Planos — ${usuarioAtual.nome}`;
+        document.getElementById('saldoCotaLabel').textContent = `${usuarioAtual.cota} / ${usuarioAtual.totalCota} entregas disponíveis`;
+        document.getElementById('painelEmpresa').classList.remove('hidden');
+        document.getElementById('painelMotoboy').classList.add('hidden');
+      } else {
+        document.getElementById('userNameLabel').textContent = "Motoboy em Campo";
+        document.getElementById('painelMotoboy').classList.remove('hidden');
+        document.getElementById('painelEmpresa').classList.add('hidden');
+      }
+    }
+
+    function fazerLogout() {
+      usuarioAtual = null;
+      document.getElementById('userHeader').classList.add('hidden');
+      document.getElementById('painelEmpresa').classList.add('hidden');
+      document.getElementById('painelMotoboy').classList.add('hidden');
+      document.getElementById('painelAuth').classList.remove('hidden');
+    }
+
+    function setEtapa(num) {
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById("etapa" + i).classList.toggle("hidden", i !== num);
+      }
+      document.querySelectorAll(".steps button").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx + 1 === num);
+      });
+    }
+
+    function calcMotoboys() {
+      const qtd = Math.max(1, Number(document.getElementById("qtdReq").value || 1));
+      const motos = Math.max(1, Math.ceil(qtd / 8));
+      document.getElementById("qtdMotoReq").textContent = motos + (motos === 1 ? " motoboy" : " motoboys");
+    }
+
+    function registrarLote() {
+      const turno = document.getElementById("turnoReq").value;
+      const praca = document.getElementById("pracaReq").value;
+      const qtd = document.getElementById("qtdReq").value;
+      const cod = "#LOG-" + Math.floor(1000 + Math.random() * 9000);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${cod}</td><td>${praca} • ${turno}</td><td>${qtd}</td><td><span class="pill">Solicitado</span></td>`;
+      document.getElementById("historicoBody").prepend(tr);
+      alert(`Solicitação ${cod} enviada por ${usuarioAtual?.nome || 'Empresa'} para ${praca} (${turno}) com ${qtd} entregas.`);
+      setEtapa(5);
+    }
+
+    function marcarStatus(btn, texto) {
+      const box = btn.closest(".stop");
+      const badge = box.querySelector(".pill");
+      badge.textContent = texto;
+      badge.classList.add("ok");
+    }
+
+    function pagarCartao(valor, plano) {
+      if (LINK_CARTAO_CREDITO.includes("seu-link-de-pagamento")) {
+        alert(`Plano selecionado: ${plano} (R$ ${valor.toFixed(2)}). Cole o seu link de pagamento real na variável LINK_CARTAO_CREDITO no código.`);
+        return;
+      }
+      window.open(LINK_CARTAO_CREDITO, "_blank");
+    }
+
+    function formatEMV(id, value) {
+      const len = String(value.length).padStart(2, "0");
+      return id + len + value;
+    }
+
+    function crc16(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function gerarPayloadPix(valor) {
+      const nome = NOME_RECEBEDOR.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().slice(0, 25);
+      const cidade = CIDADE_RECEBEDOR.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().slice(0, 15);
+      const valorFmt = Number(valor).toFixed(2);
+      const gui = formatEMV("00", "br.gov.bcb.pix") + formatEMV("01", CHAVE_PIX);
+      const semCrc =
+        formatEMV("00", "01") +
+        formatEMV("26", gui) +
+        formatEMV("52", "0000") +
+        formatEMV("53", "986") +
+        formatEMV("54", valorFmt) +
+        formatEMV("58", "BR") +
+        formatEMV("59", nome) +
+        formatEMV("60", cidade) +
+        formatEMV("62", formatEMV("05", "***")) +
+        "6304";
+      return semCrc + crc16(semCrc);
+    }
+
+    function abrirPix(valor, plano) {
+      const payload = gerarPayloadPix(valor);
+      document.getElementById("pixDescricao").textContent = `${plano} — R$ ${Number(valor).toFixed(2).replace(".", ",")}`;
+      document.getElementById("pixCopiaCola").value = payload;
+      const qrBox = document.getElementById("qrcodeBox");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, { text: payload, width: 190, height: 190 });
+      document.getElementById("pixModal").classList.add("open");
+    }
+
+    function fecharPix() {
+      document.getElementById("pixModal").classList.remove("open");
+    }
+
+    function copiarPix() {
+      const input = document.getElementById("pixCopiaCola");
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard?.writeText(input.value);
+      alert("Código Pix Copia e Cola copiado!");
+    }
   </script>
 </body>
 </html>
